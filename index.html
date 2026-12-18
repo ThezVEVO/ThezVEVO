@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a090b">
+<meta name="description" content="El rincón oficial de ThezVEVO: directos, arcade, cartas coleccionables, V-Pet Ottsel y chatbot IA.">
+<title>THEZVEVO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+
+
+
+</head>
+<body>
+<div class="intro-splash" id="introSplash" aria-hidden="true">
+  <div class="intro-logo-frame">
+    <!-- Guardá tu imagen del logo en assets/thezvevo-logo.png o cambiá el src -->
+    <img
+      class="intro-logo-img"
+      src="assets/thezvevo-logo.png"
+      alt="Logo ThezVEVO"
+      onerror="this.style.display='none';this.nextElementSibling.style.display='block'"
+    >
+    <div class="intro-logo-fallback" style="display:none">Thez<span>VEVO</span></div>
+  </div>
+  <div class="intro-bar"><span></span></div>
+  <button class="intro-skip" id="introSkipBtn" type="button">Entrar</button>
+</div>
+<div class="topline"></div>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#inicio">THEZ<span>VEVO</span></a>
+    <nav class="navlinks" id="navlinks">
+      <a href="#acerca">Acerca de mí</a>
+      <a href="#perfil">Perfil</a>
+      <a href="#arcade">Arcade</a>
+      <a href="#cartas">Cartas</a>
+      <a href="#tienda">Tienda</a>
+      <a href="#chatbot">Thez Bot</a>
+      <a href="#redes">Redes</a>
+    </nav>
+    <div class="navright">
+      <button class="icon-btn" id="headerProfileBtn" type="button" aria-label="Crear o editar perfil">
+        <img class="ui-svg-icon" id="headerProfileIcon" src="assets/icons/bat.svg" alt="" onerror="this.style.display='none'"> <span class="lbl" id="headerProfileText">CREAR PERFIL</span>
+      </button>
+      <button class="icon-btn" id="themeToggle" aria-label="Cambiar tema">
+        <img class="ui-svg-icon" id="themeIcon" src="assets/icons/sun.svg" alt="" onerror="this.style.display='none'"> <span class="lbl" id="themeText">CLARO</span>
+      </button>
+      <button class="icon-btn on" id="soundToggle" aria-label="Música y sonido">
+        <img class="ui-svg-icon" id="soundIcon" src="assets/icons/audio-on.svg" alt="" onerror="this.style.display='none'"> <span class="lbl" id="soundText">AUDIO ON</span>
+      </button>
+      <div class="volume-menu" id="volumeMenu">
+        <button class="icon-btn volume-menu-trigger" id="volumePanelToggle" type="button" aria-expanded="false" aria-controls="volumePanel" aria-label="Ajustar volumen de música" title="Ajustar volumen">♫ <span class="lbl">VOLUMEN</span></button>
+        <div class="volume-panel" id="volumePanel" hidden>
+          <div class="volume-panel-heading"><span>MÚSICA DE FONDO</span><output id="vevoVolumeValue" for="vevoVolumeSlider">25%</output></div>
+          <input id="vevoVolumeSlider" type="range" min="0" max="100" value="25" step="1" aria-label="Volumen de música de fondo">
+          <div class="volume-panel-foot"><span>0%</span><span>100%</span></div>
+        </div>
+      </div>
+      <div class="status"><i class="dot"></i><span>Twitch</span></div>
+      <button class="menu-btn" id="menuBtn" aria-label="Menú">☰</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section id="inicio" style="padding-top:30px">
+    <div class="wrap hero">
+      <div>
+        <div class="eyebrow mono">INDEPENDENT VTUBER / ARGENTINA</div>
+        <h1>WELCOME<br><span>TO VEVO CUEVA.</span></h1>
+        <p>Pasá, acomodate y disfrutá del rincón oficial de los VEVO's. Jugá en el arcade para ganar fichas, abrí sobres de cartas coleccionables y charlá con la IA.</p>
+        <div class="actions">
+          <a class="btn primary" href="https://www.twitch.tv/thezvevo" target="_blank" rel="noreferrer">Entrar al directo ↗</a>
+          <a class="btn" href="#arcade">Ir al Arcade ↓</a>
+        </div>
+      </div>
+      <div class="hero-card">
+        <div class="hero-avatar">
+          <img src="assets/thez-bust.webp" alt="Avatar ThezVEVO" loading="eager">
+        </div>
+        <div class="mono">EST. 2024 · THE VEVO'S CLUB</div>
+        <h3 style="font:700 28px var(--display);margin:6px 0 4px;text-transform:uppercase">Just Chatting · Gaming · Autism</h3>
+        <p style="font-size:12px;color:var(--muted);margin:0">Todo lo que ganás en el arcade se guarda en tu navegador.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACERCA DE MÍ -->
+  <section id="acerca">
+    <div class="wrap about-grid">
+      <div class="about-visual">
+        <div class="about-avatar">
+          <img src="assets/FOTARDA.webp" alt="ThezVEVO, ilustración de cuerpo completo" loading="lazy">
+        </div>
+        <div class="mono" style="margin-top:14px">VTUBER INDEPENDIENTE · AR</div>
+      </div>
+      <div>
+        <div class="mono">00 / ACERCA DE MÍ</div>
+        <h2 style="font:700 clamp(34px,5vw,54px)/0.98 var(--display);text-transform:uppercase;margin:6px 0 14px">Un poco de caos, <span class="red">muchos mates.</span></h2>
+        <p style="color:var(--muted);font-size:14px;line-height:1.8;margin:0 0 12px">¡Hola! Soy <strong>ThezVEVO</strong>, VTuber independiente de Argentina. Entre charlas, videojuegos, reacciones, anime y datos de Dragon Ball, cada directo puede terminar en cualquier tema.</p>
+        <p style="color:var(--muted);font-size:14px;line-height:1.8;margin:0">Este espacio es el punto de encuentro de los VEVO's: pasá por el Arcade para sumar fichas y romper tu récord, coleccioná cartas y charlá con Thez Bot.</p>
+        <div class="about-tags">
+          <span class="tag">MANGA</span>
+          <span class="tag">GAMING</span>
+          <span class="tag">JUST CHATTING</span>
+          <span class="tag">ANIME</span>
+          <span class="tag">REACTIONS</span>
+          <span class="tag">ARGENTINA</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ticker">
+    <div class="ticker-track">
+      <div class="ticker-group">
+        <span>✝ THE VEVO'S CLUB</span><b>✦</b><span>ARCADE + CARTAS</span><b>✦</b><span>MILANESAS ENTHUSIAST</span><b>✦</b><span>AFTER DARK INTERNET RADIO</span><b>✦</b>
+      </div>
+      <div class="ticker-group" aria-hidden="true">
+        <span>✝ THE VEVO'S CLUB</span><b>✦</b><span>ARCADE + CARTAS</span><b>✦</b><span>MILANESAS ENTHUSIAST</span><b>✦</b><span>AFTER DARK INTERNET RADIO</span><b>✦</b>
+      </div>
+    </div>
+  </div>
+
+  <!-- PERFIL DE USUARIO + TROFEOS -->
+  <section id="perfil">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="mono">01 / IDENTIDAD VEVO</div>
+          <h2>Tu <span class="red">perfil</span> y trofeos.</h2>
+        </div>
+        <p>Un único perfil local sin cuenta: elegí foto, banner, descripción y desbloqueá trofeos jugando en el arcade.</p>
+      </div>
+
+      <div class="profile-shell">
+        <div class="profile-banner" id="profileBanner"></div>
+        <div class="profile-body">
+          <div class="profile-top">
+            <div class="profile-identity">
+              <div class="profile-avatar" id="profileAvatar"><img class="ui-svg-icon xl" src="assets/icons/bat.svg" alt="Avatar" onerror="this.style.display='none'"></div>
+              <div class="profile-meta">
+                <div class="mono" id="profileStatusBadge">PERFIL ÚNICO LOCAL</div>
+                <h3 style="font:700 30px var(--display);text-transform:uppercase;margin:2px 0 4px" id="profileDisplayName">Invitado VEVO</h3>
+                <p style="margin:0;font-size:13px;color:var(--muted);max-width:520px" id="profileDisplayBio">Sin descripción todavía. ¡Editá tu perfil abajo!</p>
+                <div class="profile-badges-row" id="profileShopBadges"></div>
+              </div>
+            </div>
+            <div class="profile-favorite-showcase" id="profileFavoriteShowcase" style="display:none">
+              <div class="profile-favorite-thumb" id="profileFavoriteThumb"></div>
+              <div style="min-width:0">
+                <div class="mono" style="color:var(--gold);font-size:9px">★ CARTA FAVORITA</div>
+                <div style="font:600 16px var(--display);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="profileFavoriteName">-</div>
+                <div class="mono" style="font-size:9px" id="profileFavoriteRarity">-</div>
+              </div>
+            </div>
+            <div class="actions" style="margin-top:0">
+              <button class="btn" type="button" id="profileTabGalleryBtn">Galería de cartas</button>
+              <button class="btn" type="button" id="editProfileBtn" style="display:none">Editar perfil</button>
+            </div>
+          </div>
+
+          <div class="profile-panel" id="profileGalleryPanel" style="display:none;margin-bottom:20px">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+              <div>
+                <div class="mono">PERFIL · COLECCIÓN OBTENIDA</div>
+                <h3 style="font:700 24px var(--display);text-transform:uppercase;margin:2px 0 0">Galería de cartas del gacha</h3>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                <span class="mono" style="color:var(--green)" id="profileGalleryCount">0 cartas conseguidas</span>
+                <button class="btn" type="button" id="profileBackMainBtn">Volver al perfil</button>
+              </div>
+            </div>
+            <div class="cards-grid" id="profileGalleryGrid"></div>
+          </div>
+
+          <div class="profile-grid" id="profileGrid">
+            <form class="profile-panel profile-form" id="profileForm">
+              <div class="mono">EDITAR PERFIL</div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="profileNameInput">Nombre de usuario</label>
+                  <input id="profileNameInput" type="text" maxlength="24" placeholder="Ej: Mateo">
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="profileBioInput">Descripción</label>
+                <textarea id="profileBioInput" maxlength="180" placeholder="Contá qué juegos te gustan, tu main o tu frase..."></textarea>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="profileAvatarFile">Foto de perfil (archivo)</label>
+                  <input id="profileAvatarFile" type="file" accept="image/*">
+                </div>
+                <div class="field">
+                  <label for="profileAvatarUrl">O URL de foto</label>
+                  <input id="profileAvatarUrl" type="url" placeholder="https://...">
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="profileBannerFile">Banner (archivo)</label>
+                  <input id="profileBannerFile" type="file" accept="image/*">
+                </div>
+                <div class="field">
+                  <label for="profileBannerUrl">O URL de banner</label>
+                  <input id="profileBannerUrl" type="url" placeholder="https://...">
+                </div>
+              </div>
+
+              <div class="field">
+                <label id="bannerPresetsLabel">Presets de banner</label>
+                <div class="preset-row" id="bannerPresets">
+                  <button type="button" class="preset-chip active" data-preset="crimson">Carmesí</button>
+                  <button type="button" class="preset-chip" data-preset="gold">Dorado VEVO</button>
+                  <button type="button" class="preset-chip" data-preset="emerald">Esmeralda</button>
+                  <button type="button" class="preset-chip" data-preset="midnight">Medianoche</button>
+                </div>
+              </div>
+
+              <div class="actions" style="margin-top:4px">
+                <button class="btn primary" type="submit">Guardar perfil</button>
+                <button class="btn" type="button" id="cancelEditBtn" style="display:none">Cancelar</button>
+                <button class="btn" type="button" id="clearMediaBtn">Limpiar foto/banner</button>
+              </div>
+              <div class="game-msg" id="profileMsg">Los cambios se guardan en tu navegador.</div>
+            </form>
+
+            <div class="profile-panel" id="trophiesPanel">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                <div class="mono">TROFEOS Y LOGROS</div>
+                <span class="mono" style="color:var(--gold)" id="trophyCounter">0 / 36</span>
+              </div>
+              <div class="stat-row" style="grid-template-columns:repeat(3,1fr);margin-bottom:12px">
+                <div class="stat-box"><span class="mono">SCORE</span><strong id="globalScore">0</strong></div>
+                <div class="stat-box"><span class="mono">CARTAS</span><strong id="profileCardsCount">0</strong></div>
+                <div class="stat-box"><span class="mono">SIMÓN</span><strong id="profileSimonBest">0</strong></div>
+              </div>
+              <div class="trophies-grid" id="trophiesGrid"></div>
+              <nav class="cards-tabs" id="trophiesTabs" aria-label="Paginación de trofeos y logros"></nav>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARCADE -->
+  <section class="alt" id="arcade">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="mono">02 / VEVO'S ARCADE</div>
+          <h2>Jugá y sumá <span class="red">fichas.</span></h2>
+        </div>
+        <p>Elegí tu minijuego favorito. Todas las fichas que ganás se comparten con el Álbum de Cartas, la Tienda del Ottsel y la Mesa de Apuestas.</p>
+      </div>
+
+      <div class="arcade-shell">
+        <div class="arcade-lock-overlay" id="arcadeLockOverlay">
+          <div style="font-size:40px"><img class="ui-svg-icon xl" src="assets/icons/lock.svg" alt="Bloqueado" onerror="this.style.display='none'"></div>
+          <div class="mono" style="color:var(--gold)">PERFIL REQUERIDO</div>
+          <h3>Creá tu perfil para jugar</h3>
+          <p>Antes de entrar a los minijuegos, completá tu nombre y tocá <strong>Guardar perfil</strong> en la sección de arriba.</p>
+          <button class="btn primary" type="button" id="arcadeGoProfileBtn">Ir a crear perfil ↑</button>
+        </div>
+        <div class="arcade-bar">
+          <div class="arcade-tabs">
+            <button class="arcade-tab active" data-tab="catch">01 · Atrapá el Mate</button>
+            <button class="arcade-tab" data-tab="simon">02 · Simón VEVO</button>
+            <button class="arcade-tab" data-tab="highlow">03 · Ruleta VEVO</button>
+            <button class="arcade-tab" data-tab="suika">04 · Suika VEVO</button>
+            <button class="arcade-tab" data-tab="bet">05 · Apuestas</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <div class="arcade-wallet">
+              <span class="mono">FICHAS:</span>
+              <strong id="walletCoins">50</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1. ATRAPÁ EL MATE -->
+        <div class="game-room active" id="room-catch">
+          <div class="game-layout">
+            <div class="game-stage">
+              <canvas id="catchCanvas"></canvas>
+            </div>
+            <div class="game-info">
+              <div class="mono">REFLEJOS · CANVAS</div>
+              <h3>Agarrá el Mate</h3>
+              <p>Mové el cursor o el dedo para atrapar los mates (🧉) y estrellas (⭐). Evitá las bombas (💣) o perdés al instante.</p>
+              <div class="stat-row">
+                <div class="stat-box"><span class="mono">PUNTOS</span><strong id="catchScore">0</strong></div>
+                <div class="stat-box"><span class="mono">VIDAS</span><strong id="catchLives">3</strong></div>
+              </div>
+              <button class="btn primary" id="catchStart" style="width:100%">JUGAR ATRAPÁ EL MATE</button>
+              <div class="game-msg" id="catchMsg">Tocá jugar para empezar.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. SIMÓN VEVO -->
+        <div class="game-room" id="room-simon">
+          <div class="game-layout">
+            <div class="game-stage">
+              <div class="simon-grid">
+                <button class="simon-pad" data-idx="0" aria-label="Rojo">🔴</button>
+                <button class="simon-pad" data-idx="1" aria-label="Verde">🟢</button>
+                <button class="simon-pad" data-idx="2" aria-label="Amarillo">🟡</button>
+                <button class="simon-pad" data-idx="3" aria-label="Azul">🔵</button>
+              </div>
+            </div>
+            <div class="game-info">
+              <div class="mono">MEMORIA · SECUENCIA</div>
+              <h3>Simón VEVO</h3>
+              <p>Repetí la secuencia de luces y sonidos. Cada ronda suma fichas y sube la racha.</p>
+              <div class="stat-row">
+                <div class="stat-box"><span class="mono">RONDA</span><strong id="simonRound">0</strong></div>
+                <div class="stat-box"><span class="mono">RÉCORD</span><strong id="simonBest">0</strong></div>
+              </div>
+              <button class="btn primary" id="simonStart" style="width:100%">EMPEZAR SIMÓN</button>
+              <div class="game-msg" id="simonMsg">Tocá empezar para escuchar la secuencia.</div>
+            </div>
+          </div>
+        </div>
+        <!-- 3. RULETA VEVO -->
+        <div class="game-room" id="room-highlow">
+          <div class="game-layout">
+            <div class="game-stage">
+              <div class="roulette-box">
+                <div class="mono">RULETA EUROPEA (0 - 36)</div>
+                <div class="roulette-wheel-wrap">
+                  <div class="roulette-pointer"></div>
+                  <div class="roulette-wheel" id="rouletteWheel">
+                    <div class="roulette-center">
+                      <strong id="rouletteResultNum">0</strong>
+                      <span class="mono" id="rouletteResultColor" style="font-size:9px">VERDE</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="roulette-controls">
+                  <button class="btn roulette-color-btn active" data-rcolor="red" type="button" style="background:#b8293d;border-color:#e13b50;color:#fff">ROJO (x2)</button>
+                  <button class="btn roulette-color-btn" data-rcolor="black" type="button" style="background:#1c1922;border-color:#5a5366;color:#fff">NEGRO (x2)</button>
+                  <button class="btn roulette-color-btn" data-rcolor="green" type="button" style="background:#1e8f61;border-color:#58c996;color:#fff">VERDE (x14)</button>
+                </div>
+                <div class="roulette-controls">
+                  <label class="mono" for="rouletteBetInput">APUESTA:</label>
+                  <input class="roulette-bet-input" id="rouletteBetInput" type="number" min="1" step="1" value="15">
+                </div>
+                <button class="btn primary" id="rouletteSpinBtn" type="button">GIRAR RULETA</button>
+              </div>
+            </div>
+            <div class="game-info">
+              <div class="mono">CASINO · COLOR</div>
+              <h3>Ruleta VEVO</h3>
+              <p>Elegí cuánto apostar y un color. Acertar <strong>Rojo</strong> o <strong>Negro</strong> paga <strong>x2</strong>, y acertar <strong>Verde (0)</strong> paga <strong>x14</strong>.</p>
+              <div class="stat-row">
+                <div class="stat-box"><span class="mono">ÚLTIMO</span><strong id="rouletteLast">-</strong></div>
+                <div class="stat-box"><span class="mono">GANADAS</span><strong id="rouletteWins">0</strong></div>
+              </div>
+              <div class="game-msg" id="rouletteMsg">Elegí tu apuesta y color, y girá la ruleta.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. SUIKA VEVO (PUZLE DE FUSIÓN) -->
+        <div class="game-room" id="room-suika">
+          <div class="game-layout">
+            <div class="game-stage">
+              <canvas id="suikaCanvas"></canvas>
+            </div>
+            <div class="game-info">
+              <div class="mono">FUSIÓN · PUZLE</div>
+              <h3>Suika VEVO</h3>
+              <p>Dejá caer frutas iguales para fusionarlas en una más grande y sumar puntos. ¡Si superan la línea superior, perdés!</p>
+              <div class="stat-row">
+                <div class="stat-box"><span class="mono">PUNTOS</span><strong id="suikaScore">0</strong></div>
+                <div class="stat-box"><span class="mono">SIGUIENTE</span><strong id="suikaNext">🍒</strong></div>
+              </div>
+              <button class="btn primary" id="suikaRestart" style="width:100%">REINICIAR SUIKA</button>
+              <div class="game-msg" id="suikaMsg">Mové el cursor o el dedo y tocá para soltar.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. APUESTAS -->
+        <div class="game-room" id="room-bet">
+          <div class="game-layout">
+            <div class="game-stage">
+              <div class="bet-box">
+                <div class="mono">MONEDA VEVO · PAGA x2</div>
+                <div class="bet-coin" id="betCoin">✝</div>
+                <div class="actions" style="margin-top:0">
+                  <button class="btn primary" id="betHeads">CARA (x2)</button>
+                  <button class="btn" id="betTails">CRUZ (x2)</button>
+                </div>
+              </div>
+            </div>
+            <div class="game-info">
+              <div class="mono">MESA DE APUESTAS</div>
+              <h3>Cara o Cruz VEVO</h3>
+              <p>Elegí el monto y apostá a <strong>Cara</strong> o <strong>Cruz</strong>. Si acertás, ganás el doble de tu apuesta. Si perdés, es <strong>GAME OVER</strong>.</p>
+              <div class="stat-row">
+                <div class="stat-box"><span class="mono">APUESTA</span><strong id="betAmountDisplay">10</strong></div>
+                <div class="stat-box"><span class="mono">SALDO</span><strong id="betBalance">50</strong></div>
+              </div>
+              <div class="actions" style="margin-top:0">
+                <button class="btn" data-bet="5">5</button>
+                <button class="btn" data-bet="10">10</button>
+                <button class="btn" data-bet="25">25</button>
+                <button class="btn" data-bet="50">50</button>
+              </div>
+              <div class="game-msg" id="betMsg">Elegí Cara o Cruz para tirar la moneda.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CARTAS COLECCIONABLES -->
+  <section id="cartas">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="mono">03 / ÁLBUM VEVO</div>
+          <h2>Cartas <span class="red">coleccionables.</span></h2>
+        </div>
+        <p>Abrí sobres con tus fichas del arcade para conseguir cartas de ThezVEVO. Vendé las repetidas cuando quieras recuperar fichas.</p>
+      </div>
+      <div class="cards-toolbar">
+        <div class="arcade-wallet">
+          <span class="mono">FICHAS:</span>
+          <strong id="cardCoins">50</strong>
+          <span class="mono" style="margin-left:8px">ÁLBUM:</span>
+          <strong id="cardProgress" style="color:var(--green)">0 / 8</strong>
+          <span class="mono" style="margin-left:8px">PITY:</span>
+          <strong id="gachaPity" style="color:var(--gold)">0 / 10</strong>
+        </div>
+        <div class="actions" style="margin-top:0">
+          <button class="btn primary" id="pullOneBtn">TIRADA x1 (160 FICHAS)</button>
+          <button class="btn" id="pullTenBtn">MULTI x10 (1600 FICHAS)</button>
+          <button class="btn" id="sellDupesBtn">VENDER REPETIDAS</button>
+        </div>
+      </div>
+      <div class="gacha-pull-stage" id="gachaPullStage">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+          <div class="mono" id="gachaPullTitle">RESULTADO DE LA TIRADA</div>
+          <button class="btn" type="button" id="closePullStageBtn" style="padding:6px 12px;font-size:10px">Cerrar y ver en álbum</button>
+        </div>
+        <div class="gacha-pull-grid" id="gachaPullGrid"></div>
+      </div>
+      <div class="game-msg" id="cardsMsg" style="margin-bottom:16px">Hacé una tirada x1 o x10. Las cartas se guardan automáticamente en tu álbum.</div>
+
+      <div class="profile-panel" id="albumSection">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+          <div>
+            <div class="mono">APARTADO · ÁLBUM VEVO</div>
+            <h3 style="font:700 24px var(--display);text-transform:uppercase;margin:2px 0 0">Tu álbum de cartas</h3>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <div class="preset-row" id="cardRarityFilters" style="margin-top:0" role="group" aria-label="Filtrar cartas por rareza">
+              <button type="button" class="preset-chip active" data-rarity="all">Todas</button>
+              <button type="button" class="preset-chip" data-rarity="common">Común</button>
+              <button type="button" class="preset-chip" data-rarity="rare">Rara</button>
+              <button type="button" class="preset-chip" data-rarity="epic">Épica</button>
+              <button type="button" class="preset-chip" data-rarity="legendary">Legendaria</button>
+            </div>
+            <span class="mono" style="color:var(--green)" id="albumSummary">0 / 50 cartas desbloqueadas</span>
+          </div>
+        </div>
+        <div class="cards-grid" id="cardsGrid"></div>
+        <nav class="cards-tabs" id="cardsTabs" aria-label="Paginación del álbum de cartas"></nav>
+      </div>
+    </div>
+  </section>
+
+  <!-- TIENDA VEVO (THEZOS) -->
+  <section id="tienda">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="mono">04 / CANJE EXCLUSIVO</div>
+          <h2>Tienda de <span class="red">THEZOS.</span></h2>
+        </div>
+        <p>Canjeá tus fichas del arcade por <strong>THEZOS</strong> (5.000 fichas = 100 THEZOS) y reclamá recompensas para Twitch y el club.</p>
+      </div>
+
+      <div class="cards-toolbar" style="background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px">
+        <div class="arcade-wallet" style="border-color:var(--green);background:rgba(88,201,150,0.12)">
+          <span class="mono">FICHAS:</span>
+          <strong id="shopCoins" style="color:var(--text)">50</strong>
+          <span class="mono" style="margin-left:10px">THEZOS:</span>
+          <strong id="shopThezos" style="color:var(--green)">0</strong>
+        </div>
+        <div class="actions" style="margin-top:0">
+          <button class="btn primary" type="button" id="exchangeThezosBtn">CANJEAR 5000 FICHAS → 100 THEZOS</button>
+        </div>
+      </div>
+
+      <div class="game-msg" id="shopMsg" style="margin-bottom:18px">Tasa oficial: 5.000 fichas = 100 THEZOS. Cada canje queda registrado en tu historial local.</div>
+
+      <div class="cards-grid" id="vevoShopGrid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))"></div>
+
+      <div class="profile-panel" style="margin-top:18px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+          <div class="mono">HISTORIAL DE CANJES</div>
+          <span class="mono" style="color:var(--gold)" id="shopRedeemedCount">0 premios</span>
+        </div>
+        <div id="shopHistoryList" class="game-msg" style="min-height:auto">Todavía no canjeaste premios en la tienda.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHATBOT IA -->
+  <section class="alt" id="chatbot">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="mono">05 / VEVO AI ASSISTANT</div>
+          <h2>Preguntale a <span class="red">Thez Bot.</span></h2>
+        </div>
+        <p>Un chatbot impulsado por IA para responder tus dudas sobre ThezVEVO, el arcade, anime, Dragon Ball o lo que se te ocurra.</p>
+      </div>
+      <div class="chat-shell">
+        <div class="chat-head">
+          <div style="display:flex;align-items:center;gap:12px">
+            <!-- Reemplazá el src="" por tu imagen de chatbot, ej: src="assets/thez-bot.png" -->
+            <div class="chat-avatar">
+              <img id="chatAvatarImg" src="" alt="Avatar de Thez Bot" style="display:none" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
+              <span id="chatAvatarFallback">🤖</span>
+            </div>
+            <strong style="font:600 18px var(--display);text-transform:uppercase">ThezVEVO AI · Online</strong>
+          </div>
+          <span class="mono">POWERED BY VEVO</span>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+          <div class="bubble bot">¡Buenas! Soy Thez Bot. Preguntame lo que quieras sobre ThezVEVO.</div>
+        </div>
+        <form class="chat-form" id="chatForm">
+          <input type="text" id="chatInput" placeholder="Escribí tu pregunta acá..." autocomplete="off">
+          <button class="btn primary" type="submit" id="chatSend">ENVIAR</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- REDES (APARTADO 06 - FINAL) -->
+  <section id="redes">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="mono">06 / FIND ME ELSEWHERE</div>
+          <h2>Seguí la <span class="red">señal.</span></h2>
+        </div>
+        <p>Clips, videos, anuncios y directos. Elegí tu plataforma y sumate al club.</p>
+      </div>
+      <div class="social-grid">
+        <a class="social-card" href="https://www.twitch.tv/thezvevo" target="_blank" rel="noreferrer"><div><strong>Twitch</strong><div class="mono">DIRECTOS</div></div><span class="red">↗</span></a>
+        <a class="social-card" href="https://www.youtube.com/@Thez-VEVO" target="_blank" rel="noreferrer"><div><strong>YouTube</strong><div class="mono">VIDEOS</div></div><span class="red">↗</span></a>
+        <a class="social-card" href="https://www.tiktok.com/@thezvevo" target="_blank" rel="noreferrer"><div><strong>TikTok</strong><div class="mono">CLIPS</div></div><span class="red">↗</span></a>
+        <a class="social-card" href="https://x.com/ThezVEVO" target="_blank" rel="noreferrer"><div><strong>X / Twitter</strong><div class="mono">UPDATES</div></div><span class="red">↗</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footer-row">
+    <div class="brand">THEZ<span>VEVO</span></div>
+    <div class="mono">© 2026 THEZVEVO · MADE FOR THE VEVO'S CLUB</div>
+  </div>
+</footer>
+<div class="vevo-toast" id="vevoToast" role="status" aria-live="polite"></div>
+
+<!-- =====================================================================
+     APARTADO DE MÚSICA PERSONALIZADA
+     Poné tu archivo en la carpeta del proyecto (ej: assets/musica.mp3)
+     o pegá una URL directa en el atributo src="" de abajo.
+     ===================================================================== -->
+<audio id="bgMusic" loop preload="auto" src="assets/Zelda Twilight Princess - Malo Mart EXTENDED_320k.mp3"></audio>
+
+<script src="script.js"></script>
+
+</body>
+</html>
