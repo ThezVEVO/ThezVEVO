@@ -353,10 +353,32 @@ h1 span { color: transparent; -webkit-text-stroke: 1.5px var(--text); }
 .hero-avatar .ui-svg-icon { display: none !important; }
 
 /* TICKER */
+/* CARRUSEL INFINITO: los dos grupos duplicados deben medir exactamente lo mismo. */
 .ticker { border-block: 1px solid var(--line); overflow: hidden; background: var(--panel); }
-.ticker-track { display: flex; gap: 28px; white-space: nowrap; padding: 12px 0; animation: marquee 26s linear infinite; font: 11px var(--mono); letter-spacing: 0.14em; color: var(--muted); }
+.ticker-track {
+  display: flex;
+  width: max-content;
+  gap: 0;
+  white-space: nowrap;
+  padding: 12px 0;
+  will-change: transform;
+  animation: marquee 26s linear infinite;
+  font: 11px var(--mono);
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+.ticker-group {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 28px;
+  padding-right: 28px;
+}
 .ticker b { color: var(--red2); }
-@keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
 
 /* SECCIONES */
 section { padding: 72px 0; }

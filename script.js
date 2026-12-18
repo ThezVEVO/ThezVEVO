@@ -1952,47 +1952,83 @@ if (exchangeThezosBtn) {
 renderVevoShop();
 renderProfileShopBadges();
 
-/* --- CHATBOT IA --- */
+/* --- THEZ BOT: ASISTENTE LOCAL SIN API NI SERVIDOR --- */
 const chatMessages = $('#chatMessages');
+const chatForm = $('#chatForm');
+const chatInput = $('#chatInput');
+const chatSend = $('#chatSend');
+
 function addBubble(text, role = 'bot') {
+  if (!chatMessages) return null;
   const div = document.createElement('div');
   div.className = `bubble ${role}`;
   div.textContent = text;
   chatMessages.append(div);
   chatMessages.scrollTop = chatMessages.scrollHeight;
+  return div;
 }
 
-$('#chatForm').onsubmit = async e => {
-  e.preventDefault();
-  const text = $('#chatInput').value.trim();
-  if (!text) return;
-  $('#chatInput').value = '';
-  addBubble(text, 'user');
-  sfx('tap');
+// Respuestas locales basadas en la información pública de esta web.
+// No usa servicios externos, claves privadas ni envía mensajes a terceros.
+const thezBotKnowledge = [
+  { keys: ['quien es thez', 'quién es thez', 'que es thez', 'qué es thez', 'thezvevo', 'thez vevo', 'presentate', 'presentate'], answer: 'ThezVEVO es un creador de contenido y VTuber. Su contenido gira principalmente alrededor de charlas, interacción con el chat, directos y videos. Tiene una estética pirata y una comunidad conocida como el Conglomerado Thez.' },
+  { keys: ['twitch', 'directo', 'directos', 'stream', 'streame', 'transmision', 'transmisión', 'ver en vivo'], answer: 'Podés encontrar los directos de Thez en Twitch: twitch.tv/thezvevo. Ahí es donde se arma buena parte de la charla y la interacción con la comunidad.' },
+  { keys: ['youtube', 'videos', 'video', 'canal'], answer: 'El canal de YouTube es @Thez-VEVO. Ahí podés encontrar videos y contenido editado: https://www.youtube.com/@Thez-VEVO' },
+  { keys: ['tiktok', 'tik tok', 'clips', 'clip'], answer: 'Los clips y videos cortos también están en TikTok: https://www.tiktok.com/@thezvevo' },
+  { keys: ['twitter', 'x.com', 'redes', 'instagram', 'contacto'], answer: 'Podés seguir las novedades en X: https://x.com/ThezVEVO. También están los enlaces a Twitch, YouTube y TikTok en la sección «Redes» de esta página.' },
+  { keys: ['discord', 'comunidad', 'conglomerado', 'unirme', 'servidor'], answer: 'La comunidad está en Discord. Podés sumarte desde este enlace: https://discord.com/invite/GmpmqSrh6N. ¡No prometo que haya cordura del otro lado!' },
+  { keys: ['horario', 'cuando transmite', 'cuándo transmite', 'a que hora', 'a qué hora', 'schedule'], answer: 'Los horarios pueden cambiar, así que prefiero no inventarte uno. Revisá los avisos en Twitch o en las redes de Thez para enterarte del próximo directo.' },
+  { keys: ['juegos', 'gaming', 'juega', 'jugar', 'videojuegos'], answer: 'Hay contenido de videojuegos, pero la propuesta actual de Thez está muy enfocada en Just Chatting, charlas e interacción con quienes están en el directo.' },
+  { keys: ['vtuber', 'avatar', 'modelo', 'personaje', 'lore', 'pirata'], answer: 'Thez tiene una identidad VTuber de temática pirata: un personaje de moral dudosa y grandes ambiciones. Y sí, la estética forma parte del show.' },
+  { keys: ['que podes hacer', 'qué podés hacer', 'ayuda', 'preguntar', 'funcionas', 'funcionás'], answer: 'Puedo orientarte sobre ThezVEVO, sus redes, Twitch, YouTube, TikTok, Discord y el contenido de la comunidad. Soy un asistente local de la web: no tengo acceso a internet ni puedo inventar información que no esté cargada acá.' },
+  { keys: ['gracias', 'muchas gracias', 'te agradezco'], answer: '¡De nada! Para eso estamos. Bueno, para eso estoy yo, que soy básicamente un montón de código con demasiada confianza.' },
+  { keys: ['hola', 'buenas', 'buen dia', 'buen día', 'buenas tardes', 'buenas noches', 'que onda', 'qué onda'], answer: '¡Buenas! ¿Cómo va? Soy Thez Bot. Preguntame por ThezVEVO, sus directos, videos o la comunidad.' },
+  { keys: ['chau', 'adios', 'adiós', 'nos vemos', 'hasta luego'], answer: '¡Nos vemos! Y acordate: si te perdés, seguí la señal. O preguntale a alguien que sepa, porque yo tampoco soy un GPS.' }
+];
 
-  const thinking = document.createElement('div');
-  thinking.className = 'bubble bot';
-  thinking.textContent = 'Pensando...';
-  chatMessages.append(thinking);
-  chatMessages.scrollTop = chatMessages.scrollHeight;
+function normalizeBotText(value) {
+  return value.toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ñü\s]/g, ' ').replace(/\s+/g, ' ').trim();
+}
 
-  const apiKey = "";
-  const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-  const payload = {
-    contents: [{ parts: [{ text }] }],
-    systemInstruction: {
-      parts: [{ text: "Sos Thez Bot, el asistente IA oficial de la web del VTuber argentino ThezVEVO. Respondé en español rioplatense, de forma simpática, breve y con humor. Sabés de anime, Dragon Ball, videojuegos, el arcade de esta web y las cartas." }]
+function getThezBotReply(message) {
+  const normalized = normalizeBotText(message);
+  if (!normalized) return 'Mandame una pregunta y veo qué puedo hacer.';
+
+  // Primero busca coincidencias por frase para evitar respuestas demasiado generales.
+  for (const item of thezBotKnowledge) {
+    for (const key of item.keys) {
+      const normalizedKey = normalizeBotText(key);
+      if (normalized === normalizedKey || normalized.includes(normalizedKey)) return item.answer;
     }
-  };
-
-  try {
-    const res = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-    const data = await res.json();
-    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'No pude conectarme ahora, ¡probá de nuevo en un ratito!';
-    thinking.textContent = reply;
-    sfx('pop');
-  } catch {
-    thinking.textContent = 'Ups, hubo un problema al conectar con la IA. ¡Intentá de nuevo!';
-    sfx('bad');
   }
-};
+
+  // Respuestas de cortesía y fallback honesto.
+  if (/\b(como estas|como andas|todo bien)\b/.test(normalized)) return 'Todo funcionando dentro de los parámetros aceptables. Lo cual, para este conglomerado, ya es bastante. ¿Qué querés saber de Thez?';
+  if (normalized.includes('amor') || normalized.includes('novia') || normalized.includes('pareja')) return 'Uhhh, preguntas comprometedoras. No tengo información confirmada sobre la vida privada de Thez, así que no voy a inventar chismes.';
+  if (normalized.includes('edad') || normalized.includes('cuantos anos') || normalized.includes('cuantos años')) return 'No tengo una edad confirmada para darte. Prefiero admitirlo antes que mandarte fruta.';
+  return 'Mmm, esa no la tengo registrada todavía. Puedo ayudarte con información sobre ThezVEVO, sus directos, YouTube, TikTok, Discord y la comunidad. Si querés que conozca otro tema, habría que agregarlo a mi base de respuestas.';
+}
+
+if (chatForm && chatInput && chatMessages) {
+  chatForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const message = chatInput.value.trim();
+    if (!message) return;
+
+    chatInput.value = '';
+    chatInput.disabled = true;
+    if (chatSend) chatSend.disabled = true;
+    addBubble(message, 'user');
+    sfx('tap');
+
+    const thinking = addBubble('A ver, dejame pensar...', 'bot');
+    // Pequeña pausa para que la interacción se sienta natural, sin depender de red.
+    window.setTimeout(() => {
+      if (thinking) thinking.textContent = getThezBotReply(message);
+      sfx('pop');
+      chatInput.disabled = false;
+      if (chatSend) chatSend.disabled = false;
+      chatInput.focus();
+    }, 350 + Math.min(message.length * 8, 650));
+  });
+}

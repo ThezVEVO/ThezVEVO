@@ -1,0 +1,14 @@
+THEZ BOT — versión sin configuración
+
+Archivos incluidos:
+- index.html
+- script.js
+
+Instalación:
+1. Hacé una copia de seguridad de los archivos actuales.
+2. Reemplazá index.html y script.js por estos archivos.
+3. No hace falta modificar styles.css ni configurar Cloudflare, API keys o servidores.
+4. Subí los cambios a GitHub Pages y recargá la web.
+
+IMPORTANTE:
+Esta versión funciona directamente en GitHub Pages y no envía mensajes a ningún servicio externo. Para lograrlo, usa respuestas locales basadas en información conocida de ThezVEVO; no es una IA generativa como ChatGPT y no puede responder libremente sobre cualquier tema. El código anterior que dependía de Cloudflare ya no es necesario para esta versión.
