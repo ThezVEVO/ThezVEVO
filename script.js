@@ -394,11 +394,11 @@ const CARDS_DATA = [
   { id: 'c41', name: 'Thez Luche', rarity: 'legendary', stars: 5, img: 'assets/cards/c41.png', desc: 'Edición conmemorativa de máxima rareza.', sell: 140 },
   { id: 'c42', name: 'Anemic Pirate', rarity: 'legendary', stars: 5, img: 'assets/cards/c42.png', desc: 'Pirata anémico que le encanta la plata.', sell: 145 },
   { id: 'c43', name: 'Thez Note', rarity: 'legendary', stars: 5, img: 'assets/cards/c43.png', desc: 'Cosplay de Kira de Death Note.', sell: 150 },
-  { id: 'c44', name: 'Hallowen', rarity: 'legendary', stars: 5, img: 'assets/cards/c44.png', desc: 'Imagen de Hallowen que nunca fue usada.', sell: 155 },
+  { id: 'c44', name: 'Hallowen', rarity: 'legendary', stars: 5, img: 'assets/cards/c44.png', desc: 'Imágen de Hallowen que nunca fue usada.', sell: 155 },
   { id: 'c45', name: 'AMENO DORIME', rarity: 'legendary', stars: 5, img: 'assets/cards/c45.png', desc: 'Momento de comenzar la misa del día.', sell: 160 },
   { id: 'c46', name: 'TAFFY', rarity: 'legendary', stars: 5, img: 'assets/cards/c46.png', desc: 'IA que Thez abondonó hace mucho tiempo, quizas algún día vuelva.', sell: 165 },
   { id: 'c47', name: '._.', rarity: 'legendary', stars: 5, img: 'assets/cards/c47.png', desc: 'Seriedad muchachos.', sell: 170 },
-  { id: 'c48', name: 'THEZ 4K', rarity: 'legendary', stars: 5, img: 'assets/cards/c48.png', desc: 'Imagen para nada generada por IA en 4K.', sell: 175 },
+  { id: 'c48', name: 'THEZ 4K', rarity: 'legendary', stars: 5, img: 'assets/cards/c48.png', desc: 'Imágen para nada generada por IA en 4K.', sell: 175 },
   { id: 'c49', name: 'Curi VEVO', rarity: 'legendary', stars: 5, img: 'assets/cards/c49.png', desc: 'Un Curi que había guardado por ahí.', sell: 180 },
   { id: 'c50', name: 'Legado VEVO 5★', rarity: 'legendary', stars: 5, img: 'assets/cards/c50.png', desc: 'La pieza final para completar la leyenda.', sell: 200 }
 ];
