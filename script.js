@@ -1755,44 +1755,62 @@ function doGachaPull(count) {
   const stage = $('#gachaPullStage');
   const pullTitle = $('#gachaPullTitle');
   const pullGrid = $('#gachaPullGrid');
-  if (gachaHideTimer) {
-    clearTimeout(gachaHideTimer);
-    gachaHideTimer = null;
-  }
-  stage.classList.add('open');
-  stage.classList.toggle('has-legendary', hasLegendary);
-  if (pullTitle) {
-    pullTitle.innerHTML = hasLegendary
-      ? '✦ ¡DESTELLO LEGENDARIO! GUARDADAS EN EL ÁLBUM ✦'
-      : 'RESULTADO DE LA TIRADA · GUARDADAS EN EL ÁLBUM';
-    pullTitle.style.color = hasLegendary ? 'var(--gold)' : '';
-  }
-
-  pullGrid.innerHTML = pulled.map((c, idx) => {
-    const starsText = '★'.repeat(Number(c.stars) || 3);
-    const badge = c.rarity === 'legendary' ? `${starsText} LEGENDARIA` : `${starsText} ${c.rarity.toUpperCase()}`;
-    return `<div class="gacha-pull-card ${c.rarity}" style="animation-delay:${idx * (hasLegendary ? 85 : 55)}ms">
-      <div class="mono" style="font-size:9px;color:${c.rarity === 'legendary' ? 'var(--gold)' : ''}">${badge}</div>
-      <div class="tcard-art" style="margin-top:6px">${renderCardImg(c, false)}</div>
-      <div style="font:600 13px var(--display);margin-top:6px;text-transform:uppercase">${c.name}</div>
-      <p class="tcard-desc" style="margin-top:4px;min-height:auto">${c.desc}</p>
-    </div>`;
-  }).join('');
+  if (gachaHideTimer) { clearTimeout(gachaHideTimer); gachaHideTimer = null; }
+  stage.classList.remove('has-legendary', 'pulling', 'legendary-charging');
+  void stage.offsetWidth;
+  stage.classList.add('open', 'pulling');
+  pullGrid.classList.toggle('is-single', count === 1);
 
   const best = pulled.reduce((a, b) => RARITY_RANK[b.rarity] > RARITY_RANK[a.rarity] ? b : a, pulled[0]);
+  const revealCards = () => {
+    stage.classList.remove('legendary-charging');
+    stage.classList.toggle('has-legendary', hasLegendary);
+    if (pullTitle) {
+      pullTitle.innerHTML = hasLegendary
+        ? '✦ ¡CARTA LEGENDARIA! ✦'
+        : 'RESULTADO DE LA TIRADA · GUARDADAS EN EL ÁLBUM';
+      pullTitle.style.color = hasLegendary ? 'var(--gold)' : '';
+    }
+    pullGrid.innerHTML = pulled.map((c, idx) => {
+      const starsText = '★'.repeat(Number(c.stars) || 3);
+      const badge = c.rarity === 'legendary' ? `${starsText} LEGENDARIA` : `${starsText} ${c.rarity.toUpperCase()}`;
+      return `<div class="gacha-pull-card ${c.rarity}" style="animation-delay:${idx * (hasLegendary ? 100 : 55)}ms">
+        <div class="mono" style="font-size:9px;color:${c.rarity === 'legendary' ? 'var(--gold)' : ''}">${badge}</div>
+        <div class="tcard-art" style="margin-top:6px">${renderCardImg(c, false)}</div>
+        <div style="font:600 13px var(--display);margin-top:6px;text-transform:uppercase">${c.name}</div>
+        <p class="tcard-desc" style="margin-top:4px;min-height:auto">${c.desc}</p>
+      </div>`;
+    }).join('');
+  };
+
   if (hasLegendary) {
-    playTone(587.33, 0.22, 'triangle', 0.04, 0);
-    playTone(880.00, 0.26, 'sine', 0.04, 0.12);
-    playTone(1174.66, 0.45, 'sine', 0.045, 0.25);
+    // Primero se crea tensión; la carta permanece oculta hasta el golpe de revelación.
+    stage.classList.add('legendary-charging');
+    if (pullTitle) {
+      pullTitle.textContent = '⚡ ¡UNA ENERGÍA EXTRAORDINARIA…! ⚡';
+      pullTitle.style.color = '#ffe6a0';
+    }
+    pullGrid.innerHTML = '<div class="gacha-legendary-warning">✦ EL SOBRE ESTÁ LIBERANDO SU PODER ✦</div>';
+    playTone(196, 0.42, 'sawtooth', 0.035, 0);
+    playTone(293.66, 0.48, 'triangle', 0.04, 0.28);
+    playTone(440, 0.55, 'sine', 0.045, 0.58);
+    gachaHideTimer = setTimeout(() => {
+      revealCards();
+      playTone(587.33, 0.22, 'triangle', 0.04, 0);
+      playTone(880.00, 0.26, 'sine', 0.04, 0.12);
+      playTone(1174.66, 0.45, 'sine', 0.045, 0.25);
+      gachaHideTimer = null;
+    }, 1350);
   } else {
+    revealCards();
     sfx(best.rarity === 'epic' ? 'win' : 'coin');
   }
+
   $('#cardsMsg').textContent = count === 10
     ? `¡Multi x10 completada! Mejor carta: ${best.name} (${best.rarity.toUpperCase()}). Cerrá el panel cuando quieras.`
     : `¡Tirada x1! Te salió ${best.name} (${best.rarity.toUpperCase()}). Cerrá el panel cuando quieras.`;
   saveCards();
 }
-
 function closePullStage() {
   const stage = $('#gachaPullStage');
   const pullGrid = $('#gachaPullGrid');
@@ -1800,8 +1818,8 @@ function closePullStage() {
     clearTimeout(gachaHideTimer);
     gachaHideTimer = null;
   }
-  if (stage) stage.classList.remove('open', 'has-legendary');
-  if (pullGrid) pullGrid.innerHTML = '';
+  if (stage) stage.classList.remove('open', 'has-legendary', 'legendary-charging', 'pulling');
+  if (pullGrid) { pullGrid.innerHTML = ''; pullGrid.classList.remove('is-single'); }
   lastPulledIds = new Set();
   sfx('tap');
   renderCards();
