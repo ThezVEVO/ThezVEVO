@@ -1623,17 +1623,16 @@ footer { padding: 36px 0 28px; border-top: 1px solid var(--line); }
   box-shadow:0 0 45px rgba(255,196,71,.65),inset 0 0 22px rgba(255,220,135,.15);
 }
 .gacha-pull-card.legendary {
+  position:relative;
+  isolation:isolate;
+  overflow:visible; /* deja respirar el halo exterior */
   border:2px solid #ffe19a;
   background:
     radial-gradient(ellipse at 50% 0%,rgba(255,224,143,.42),transparent 58%),
     linear-gradient(145deg,rgba(90,52,22,.95),var(--panel2) 58%);
   box-shadow:0 0 18px rgba(255,206,91,.8),0 0 55px rgba(255,168,38,.42),inset 0 0 22px rgba(255,236,180,.2);
 }
-.gacha-pull-card.legendary::before {
-  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
-  background:linear-gradient(115deg,transparent 25%,rgba(255,255,255,.24) 48%,transparent 68%);
-  transform:translateX(-130%);animation:legendaryCardShine 1.35s ease-out .25s both;
-}
+/* Se eliminó el destello diagonal de las cartas legendarias. */
 @keyframes legendaryChargeCine {
   0%{box-shadow:0 0 0 rgba(255,190,55,0);filter:brightness(.72)}
   30%{box-shadow:0 0 18px rgba(255,190,55,.18);filter:brightness(.95)}
@@ -1648,7 +1647,7 @@ footer { padding: 36px 0 28px; border-top: 1px solid var(--line); }
 @keyframes sigilThrob {from{box-shadow:0 0 12px rgba(255,190,55,.35),inset 0 0 10px rgba(255,190,55,.12)}to{box-shadow:0 0 35px rgba(255,210,100,.9),inset 0 0 24px rgba(255,190,55,.35)}}
 @keyframes legendaryMeter {0%{transform:scaleX(0)}75%{transform:scaleX(.72)}100%{transform:scaleX(1)}}
 @keyframes legendaryImpact {0%{transform:translateX(0) scale(1)}20%{transform:translateX(-5px) scale(1.01)}40%{transform:translateX(5px) scale(1.02)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}100%{transform:translateX(0) scale(1)}}
-@keyframes legendaryCardShine {to{transform:translateX(130%)}}
+
 @media(prefers-reduced-motion:reduce) {
- .gacha-pull-stage.legendary-charging,.legendary-sigil,.legendary-charge-meter i,.gacha-pull-card.legendary::before {animation-duration:.01ms!important;animation-iteration-count:1!important}
+ .gacha-pull-stage.legendary-charging,.legendary-sigil,.legendary-charge-meter i {animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
