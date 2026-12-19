@@ -1651,3 +1651,70 @@ footer { padding: 36px 0 28px; border-top: 1px solid var(--line); }
 @media(prefers-reduced-motion:reduce) {
  .gacha-pull-stage.legendary-charging,.legendary-sigil,.legendary-charge-meter i {animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+/* Easter egg del avatar: pequeño feedback al desbloquear el secreto */
+.hero-avatar img.avatar-secret-unlocked {
+  animation: avatar-secret-pop 650ms ease-out;
+}
+@keyframes avatar-secret-pop {
+  0% { transform: scale(1); filter: brightness(1); }
+  45% { transform: scale(1.07); filter: brightness(1.55) drop-shadow(0 0 18px rgba(255, 210, 90, .9)); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+
+
+/* Easter egg del avatar: feedback de cada toque */
+.hero-avatar { position: relative; overflow: visible; }
+.hero-avatar img {
+  transform-origin: 50% 58%;
+  transition: filter .16s ease, transform .16s ease;
+  touch-action: manipulation;
+}
+.hero-avatar img.avatar-secret-tap {
+  animation: avatarSecretTap .19s ease-out;
+}
+@keyframes avatarSecretTap {
+  0% { transform: scale(1) rotate(0); filter: brightness(1); }
+  38% { transform: scale(.94) rotate(-3deg); filter: brightness(1.35) drop-shadow(0 0 12px rgba(255,205,75,.75)); }
+  100% { transform: scale(1.035) rotate(1deg); filter: brightness(1.08); }
+}
+.avatar-secret-counter {
+  position: absolute;
+  z-index: 5;
+  right: 8px;
+  bottom: 8px;
+  padding: 6px 10px;
+  border: 1px solid rgba(255,205,75,.55);
+  border-radius: 999px;
+  background: rgba(12,12,16,.88);
+  color: #ffd36a;
+  font: 700 10px/1.2 var(--mono, monospace);
+  letter-spacing: .06em;
+  pointer-events: none;
+  box-shadow: 0 3px 14px rgba(0,0,0,.3);
+}
+.avatar-secret-pop {
+  position: absolute;
+  z-index: 8;
+  color: #ffd36a;
+  font: 900 22px/1 var(--display, sans-serif);
+  text-shadow: 0 2px 8px #000, 0 0 12px rgba(255,205,75,.7);
+  pointer-events: none;
+  animation: avatarSecretFloat .82s ease-out forwards;
+}
+@keyframes avatarSecretFloat {
+  0% { opacity: 0; transform: translateY(8px) scale(.7); }
+  18% { opacity: 1; transform: translateY(0) scale(1.15); }
+  100% { opacity: 0; transform: translateY(-48px) scale(.95); }
+}
+.hero-avatar img.avatar-secret-unlocked {
+  filter: drop-shadow(0 0 16px rgba(255,205,75,.9));
+  animation: avatarSecretWin .75s ease-in-out 2;
+}
+@keyframes avatarSecretWin {
+  0%,100% { transform: scale(1); }
+  50% { transform: scale(1.09) rotate(2deg); }
+}
+
+/* Ocultar el contador visual del easter egg; el progreso y desbloqueo siguen funcionando. */
+.avatar-secret-counter { display: none !important; }

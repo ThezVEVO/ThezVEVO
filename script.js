@@ -268,6 +268,69 @@ function addScore(pts) {
 setCoins(coins);
 addScore(0);
 
+/* --- EASTER EGG: 100 CLICS AL AVATAR --- */
+(() => {
+  const avatar = document.querySelector('.hero-avatar img');
+  const avatarWrap = document.querySelector('.hero-avatar');
+  if (!avatar || !avatarWrap) return;
+
+  const TARGET_CLICKS = 100;
+  const REWARD = 1000;
+  const COUNT_KEY = 'vevoAvatarSecretClicks';
+  const CLAIMED_KEY = 'vevoAvatarSecretClaimed';
+  let clicks = Math.min(TARGET_CLICKS, Math.max(0, Number(localStorage.getItem(COUNT_KEY)) || 0));
+  let claimed = localStorage.getItem(CLAIMED_KEY) === 'true';
+
+  avatar.style.cursor = claimed ? 'default' : 'pointer';
+  avatar.style.webkitTapHighlightColor = 'transparent';
+  avatar.draggable = false;
+  avatar.setAttribute('title', claimed ? 'Easter egg descubierto' : '¿Y si tocás acá...?');
+
+  const counter = document.createElement('div');
+  counter.className = 'avatar-secret-counter';
+  counter.setAttribute('aria-live', 'polite');
+  counter.textContent = claimed ? '✓ LOGRO DESBLOQUEADO' : `${clicks} / ${TARGET_CLICKS}`;
+  avatarWrap.appendChild(counter);
+
+  avatar.addEventListener('click', (event) => {
+    if (claimed || clicks >= TARGET_CLICKS) return;
+    event.preventDefault();
+
+    clicks = Math.min(TARGET_CLICKS, clicks + 1);
+    localStorage.setItem(COUNT_KEY, String(clicks));
+    counter.textContent = `${clicks} / ${TARGET_CLICKS}`;
+
+    // Reacción visual + indicador flotante por cada toque.
+    avatar.classList.remove('avatar-secret-tap');
+    void avatar.offsetWidth;
+    avatar.classList.add('avatar-secret-tap');
+    setTimeout(() => avatar.classList.remove('avatar-secret-tap'), 190);
+
+    const pop = document.createElement('span');
+    pop.className = 'avatar-secret-pop';
+    pop.textContent = '+1';
+    pop.style.left = `${35 + Math.random() * 30}%`;
+    pop.style.top = `${25 + Math.random() * 35}%`;
+    avatarWrap.appendChild(pop);
+    setTimeout(() => pop.remove(), 850);
+
+    sfx('tick');
+
+    if (clicks === TARGET_CLICKS) {
+      claimed = true;
+      localStorage.setItem(CLAIMED_KEY, 'true');
+      setCoins(coins + REWARD);
+      avatar.style.cursor = 'default';
+      counter.textContent = '★ LOGRO DESBLOQUEADO';
+      avatar.classList.add('avatar-secret-unlocked');
+      sfx('jackpot');
+      showToast('🏆 ¡LOGRO SECRETO DESBLOQUEADO: FANÁTICO DE THEZ! +1.000 FICHAS');
+      if (typeof renderProfileUI === 'function') renderProfileUI();
+    }
+  });
+})();
+
+
 /* --- PERFILES SIN CUENTA, BANNER, FOTO Y TROFEOS --- */
 const BANNER_PRESETS = {
   crimson: 'linear-gradient(120deg, #2b0d15, #14121a 55%, #3d1624)',
@@ -312,7 +375,8 @@ const TROPHIES = [
   { id: 'score_85k', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-cup.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Amanecer VEVO', desc: 'Alcanzá 85.000 de Score Global.', reward: 4800, check: p => (p.stats.globalScore || 0) >= 85000 },
   { id: 'mate_omega', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-crown.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Omega del Mate', desc: 'Sumá 1.100+ puntos en Atrapá el Mate.', reward: 2100, check: p => (p.stats.catchBest || 0) >= 1100 },
   { id: 'suika_omega', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-suika.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Singularity Suika', desc: 'Llegá a 6.500+ puntos en Suika VEVO.', reward: 2600, check: p => (p.stats.suikaBest || 0) >= 6500 },
-  { id: 'score_120k', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-fire.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Deidad del Archivo', desc: 'Alcanzá 120.000 de Score Global.', reward: 6500, check: p => (p.stats.globalScore || 0) >= 120000 }
+  { id: 'score_120k', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-fire.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Deidad del Archivo', desc: 'Alcanzá 120.000 de Score Global.', reward: 6500, check: p => (p.stats.globalScore || 0) >= 120000 },
+  { id: 'fanatico_thez', ico: '🕵️', name: 'Fanático de Thez', desc: 'Encontraste el secreto. Algunos hacen clic; vos no sabés cuándo parar.', reward: 0, hidden: true, check: () => localStorage.getItem('vevoAvatarSecretClaimed') === 'true' }
 ];
 
 const PROFILE_STORE_KEY = 'vevoProfilesV1';
@@ -345,7 +409,7 @@ let favoriteCardId = localStorage.getItem(FAVORITE_CARD_KEY) || '';
 let isEditingProfile = localStorage.getItem('vevoProfileSaved') !== '1';
 let profileViewTab = 'main';
 let trophiesPage = 0;
-const TROPHIES_TOTAL_PAGES = 6;
+const TROPHIES_PER_PAGE = 6;
 
 const CARDS_DATA = [
   { id: 'c01', name: 'Thez After', rarity: 'common', stars: 3, img: 'assets/cards/c01.png', desc: 'La pose clásica de medianoche cuando arranca el stream.', sell: 12 },
@@ -692,33 +756,36 @@ function renderProfileUI() {
   const grid = $('#trophiesGrid');
   if (grid) {
     let unlockedCount = 0;
-    const statuses = TROPHIES.map(t => {
+    // Los logros secretos no existen visualmente para el usuario hasta desbloquearlos.
+    const visibleTrophies = TROPHIES.filter(t => !t.hidden || t.check(prof));
+    const statuses = visibleTrophies.map(t => {
       const ok = Boolean(t.check(prof));
       if (ok) unlockedCount++;
       return { trophy: t, ok };
     });
 
-    const perPage = 6;
-    if (trophiesPage >= TROPHIES_TOTAL_PAGES) trophiesPage = TROPHIES_TOTAL_PAGES - 1;
-    const slice = statuses.slice(trophiesPage * perPage, (trophiesPage + 1) * perPage);
+    const totalPages = Math.max(1, Math.ceil(statuses.length / TROPHIES_PER_PAGE));
+    if (trophiesPage >= totalPages) trophiesPage = totalPages - 1;
+    const slice = statuses.slice(trophiesPage * TROPHIES_PER_PAGE, (trophiesPage + 1) * TROPHIES_PER_PAGE);
 
     grid.innerHTML = slice.map(({ trophy: t, ok }) => {
       const statusText = ok ? (claimedTrophies[t.id] ? '✓ Reclamado' : '✓ Desbloqueado') : 'Bloqueado';
+      const rewardText = t.reward > 0 ? ` · +${t.reward}F` : '';
       return `<div class="trophy-card ${ok ? 'unlocked' : ''}">
         <div class="t-ico">${t.ico}</div>
         <b>${t.name}</b>
         <small>${t.desc}</small>
-        <span class="t-tag">${statusText} · +${t.reward}F</span>
+        <span class="t-tag">${statusText}${rewardText}</span>
       </div>`;
     }).join('');
-    if ($('#trophyCounter')) $('#trophyCounter').textContent = `${unlockedCount} / ${TROPHIES.length}`;
+    if ($('#trophyCounter')) $('#trophyCounter').textContent = `${unlockedCount} / ${visibleTrophies.length}`;
 
     const tabsEl = $('#trophiesTabs');
     if (tabsEl) {
-      const pagesHtml = Array.from({ length: TROPHIES_TOTAL_PAGES }, (_, i) =>
+      const pagesHtml = Array.from({ length: totalPages }, (_, i) =>
         `<button class="cards-tab ${i === trophiesPage ? 'active' : ''}" type="button" data-tpage="${i}" aria-current="${i === trophiesPage ? 'page' : 'false'}">${i + 1}</button>`
       ).join('');
-      const nextHtml = `<button class="cards-tab next-btn" type="button" data-tnext="1" ${trophiesPage >= TROPHIES_TOTAL_PAGES - 1 ? 'disabled' : ''}>Siguiente &rsaquo;</button>`;
+      const nextHtml = `<button class="cards-tab next-btn" type="button" data-tnext="1" ${trophiesPage >= totalPages - 1 ? 'disabled' : ''}>Siguiente &rsaquo;</button>`;
       tabsEl.innerHTML = pagesHtml + nextHtml;
 
       tabsEl.querySelectorAll('[data-tpage]').forEach(btn => {
@@ -731,7 +798,7 @@ function renderProfileUI() {
       const nextBtn = tabsEl.querySelector('[data-tnext]');
       if (nextBtn) {
         nextBtn.onclick = () => {
-          if (trophiesPage < TROPHIES_TOTAL_PAGES - 1) {
+          if (trophiesPage < totalPages - 1) {
             trophiesPage++;
             sfx('tap');
             renderProfileUI();
