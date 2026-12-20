@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="expansion-beta.css">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 
 
@@ -38,9 +39,11 @@
     <nav class="navlinks" id="navlinks">
       <a href="#acerca">Acerca de mí</a>
       <a href="#perfil">Perfil</a>
+      <a href="#misiones">Misiones</a>
       <a href="#arcade">Arcade</a>
       <a href="#cartas">Cartas</a>
       <a href="#tienda">Tienda</a>
+      <a href="#expansion-beta">Club VEVO</a>
 <a href="#redes">Redes</a>
     </nav>
     <div class="navright">
@@ -74,7 +77,7 @@
       <div>
         <div class="eyebrow mono">INDEPENDENT VTUBER / ARGENTINA</div>
         <h1>WELCOME<br><span>TO VEVO CUEVA.</span></h1>
-        <p>Pasá, acomodate y disfrutá del rincón oficial de los VEVO's. Jugá en el arcade para ganar fichas, abrí sobres de cartas coleccionables y charlá con la IA.</p>
+        <p>Pasá, acomodate y disfrutá del rincón oficial de los VEVO's. Jugá en el arcade, coleccioná cartas, completá misiones y cuidá a tu mascota virtual.</p>
         <div class="actions">
           <a class="btn primary" href="https://www.twitch.tv/thezvevo" target="_blank" rel="noreferrer">Entrar al directo ↗</a>
           <a class="btn" href="#arcade">Ir al Arcade ↓</a>
@@ -162,6 +165,7 @@
             </div>
             <div class="actions" style="margin-top:0">
               <button class="btn" type="button" id="profileTabGalleryBtn">Galería de cartas</button>
+              <button class="btn" type="button" id="profileInventoryBtn">Inventario VEVO</button>
               <button class="btn" type="button" id="editProfileBtn" style="display:none">Editar perfil</button>
             </div>
           </div>
@@ -178,6 +182,14 @@
               </div>
             </div>
             <div class="cards-grid" id="profileGalleryGrid"></div>
+          </div>
+
+          <div class="profile-panel cosmetic-inventory-panel" id="profileInventoryPanel" style="display:none;margin-bottom:20px">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+              <div><div class="mono">PERFIL · OBJETOS DESBLOQUEADOS</div><h3 style="font:700 24px var(--display);text-transform:uppercase;margin:2px 0 0">Inventario de cosméticos</h3></div>
+              <button class="btn" type="button" id="profileInventoryBackBtn">Volver al perfil</button>
+            </div>
+            <div id="cosmeticInventory"></div>
           </div>
 
           <div class="profile-grid" id="profileGrid">
@@ -238,7 +250,7 @@
             <div class="profile-panel" id="trophiesPanel">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
                 <div class="mono">TROFEOS Y LOGROS</div>
-                <span class="mono" style="color:var(--gold)" id="trophyCounter">0 / 36</span>
+                <span class="mono" style="color:var(--gold)" id="trophyCounter">0 / 42</span>
               </div>
               <div class="stat-row" style="grid-template-columns:repeat(3,1fr);margin-bottom:12px">
                 <div class="stat-box"><span class="mono">SCORE</span><strong id="globalScore">0</strong></div>
@@ -251,6 +263,84 @@
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- MISIONES DIARIAS Y SEMANALES -->
+  <section class="alt" id="misiones" aria-labelledby="missionsTitle">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="mono">02 / CONTRATOS DEL CONGLOMERADO</div>
+          <h2 id="missionsTitle">Misiones <span class="red">VEVO.</span></h2>
+        </div>
+        <p>Completá objetivos jugando y explorando la página. Las recompensas se reclaman manualmente y se guardan en este navegador.</p>
+      </div>
+      <div class="missions-overview">
+        <div class="missions-status">
+          <span class="mono">PRÓXIMA ACTUALIZACIÓN</span>
+          <strong id="missionsDailyTimer">--:--:--</strong>
+          <small>Renovación de misiones diarias</small>
+        </div>
+        <div class="missions-status">
+          <span class="mono">CIERRE SEMANAL</span>
+          <strong id="missionsWeeklyTimer">--d --:--:--</strong>
+          <small>Las semanales se reinician cada lunes</small>
+        </div>
+        <div class="missions-status missions-wallet">
+          <span class="mono">TUS FICHAS</span>
+          <strong id="missionsCoinBalance">50</strong>
+          <small>Recompensas acreditadas al reclamarlas</small>
+        </div>
+      </div>
+      <div class="missions-launch-row">
+        <button class="btn primary missions-open-btn" id="openMissionsHub" type="button" aria-haspopup="dialog" aria-controls="missionsHub">✦ ABRIR PASE VEVO Y MISIONES ↗</button>
+        <span class="missions-launch-note">Pase de temporada · contratos diarios y semanales</span>
+      </div>
+      <div class="missions-hub-backdrop" id="missionsHub" hidden>
+        <section class="missions-hub" role="dialog" aria-modal="true" aria-labelledby="missionsHubTitle">
+          <header class="missions-hub-header"><div><div class="mono">CENTRO DE PROGRESIÓN</div><h2 id="missionsHubTitle">Pase <span class="red">VEVO</span></h2></div><button class="missions-hub-close" id="closeMissionsHub" type="button" aria-label="Cerrar">×</button></header>
+          <nav class="missions-hub-tabs" aria-label="Secciones del pase">
+            <button type="button" class="missions-hub-tab active" data-hub-tab="pass">Pase de batalla</button>
+            <button type="button" class="missions-hub-tab" data-hub-tab="daily">Misiones diarias</button>
+            <button type="button" class="missions-hub-tab" data-hub-tab="weekly">Misiones semanales</button>
+          </nav>
+          <div class="missions-hub-content">
+
+          <div class="missions-grid mission-page" data-mission-page-content="daily">
+            <article class="profile-panel missions-panel">
+              <div class="missions-panel-head">
+                <div><div class="mono">CONTRATOS · 24 HORAS</div><h3>Misiones diarias</h3></div>
+                <span class="missions-reset-tag">SE RENUEVAN CADA DÍA</span>
+              </div>
+              <div id="dailyMissionList" class="missions-list" aria-live="polite"></div>
+            </article>
+          </div>
+          <div class="missions-grid mission-page" data-mission-page-content="weekly">
+            <article class="profile-panel missions-panel">
+              <div class="missions-panel-head">
+                <div><div class="mono">CONTRATOS · 7 DÍAS</div><h3>Misiones semanales</h3></div>
+                <span class="missions-reset-tag">SE RENUEVAN LOS LUNES</span>
+              </div>
+              <div id="weeklyMissionList" class="missions-list" aria-live="polite"></div>
+            </article>
+          </div>
+          <div class="mission-page" data-mission-page-content="pass">
+            <article class="profile-panel battle-pass-panel">
+              <div class="missions-panel-head">
+                <div><div class="mono">PROGRESIÓN · TEMPORADA 01</div><h3>Pase de batalla <span class="red">VEVO</span></h3></div>
+                <span class="missions-reset-tag">RECOMPENSAS EXCLUSIVAS</span>
+              </div>
+              <p class="battle-pass-intro">Sumá XP reclamando misiones diarias y semanales. Desbloqueá títulos, marcos e insignias para tu perfil.</p>
+              <div id="battlePassProgress"></div>
+            </article>
+          </div>
+        </div>
+      
+          </div>
+        </section>
+      </div>
+      <p class="missions-footnote">Progreso local: misiones, fichas y recompensas se guardan en este navegador y dispositivo. No se sincronizan entre usuarios ni dispositivos.</p>
     </div>
   </section>
 
@@ -280,8 +370,11 @@
             <button class="arcade-tab" data-tab="highlow">03 · Ruleta VEVO</button>
             <button class="arcade-tab" data-tab="suika">04 · Suika VEVO</button>
             <button class="arcade-tab" data-tab="bet">05 · Apuestas</button>
+            <button class="arcade-tab" data-tab="invaders">06 · Space Invaders</button>
+            <button class="arcade-tab" data-tab="breakout">07 · Rompé Bloques</button>
           </div>
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <button class="arcade-battlepass-btn" id="openMissionsHubArcade" type="button" aria-haspopup="dialog" aria-controls="missionsHub">✦ PASE VEVO</button>
             <div class="arcade-wallet">
               <span class="mono">FICHAS:</span>
               <strong id="walletCoins">50</strong>
@@ -338,13 +431,13 @@
           <div class="game-layout">
             <div class="game-stage">
               <div class="roulette-box">
-                <div class="mono">RULETA EUROPEA (0 - 36)</div>
+                <div class="mono">RULETA VEVO · ROJO / NEGRO / VERDE</div>
                 <div class="roulette-wheel-wrap">
                   <div class="roulette-pointer"></div>
                   <div class="roulette-wheel" id="rouletteWheel">
-                    <div class="roulette-center">
-                      <strong id="rouletteResultNum">0</strong>
-                      <span class="mono" id="rouletteResultColor" style="font-size:9px">VERDE</span>
+                    <div class="roulette-center" aria-hidden="true">
+                      <strong>VEVO</strong>
+                      <span class="mono" id="rouletteResultColor" style="font-size:9px">LISTA</span>
                     </div>
                   </div>
                 </div>
@@ -424,6 +517,33 @@
             </div>
           </div>
         </div>
+        
+          <div class="game-room" id="room-invaders">
+            <div class="extra-game-layout"><div class="extra-canvas-wrap"><canvas id="invadersCanvas" width="640" height="360" tabindex="0" aria-label="Juego Space Invaders"></canvas><div class="touch-controls" aria-label="Controles táctiles">
+<button class="btn" data-inv-key="ArrowLeft">◀</button><button class="btn" data-inv-key="ArrowUp">▲</button><button class="btn" data-inv-key="ArrowDown">▼</button><button class="btn" data-inv-key="ArrowRight">▶</button>
+</div></div><div class="game-info"><div class="mono">ARCADE · SUPERVIVENCIA</div><h3>Space Invaders VEVO</h3><p>Movete libremente en todas las direcciones. Tu nave dispara automáticamente; esquivá ataques, recogé mejoras y repará tu integridad.</p><div class="stat-row"><div class="stat-box"><span class="mono">PUNTOS</span><strong id="invadersScore">0</strong></div><div class="stat-box"><span class="mono">RÉCORD</span><strong id="invadersBest">0</strong></div></div><button class="btn primary" id="invadersStart">INICIAR MISIÓN</button><div class="game-msg" id="invadersMsg">Disparo automático · recogé mejoras para sobrevivir.</div><small>Mejoras: D doble disparo · S escudo · R cadencia · + reparación</small></div></div>
+          </div>
+          <div class="game-room" id="room-breakout">
+            <div class="extra-game-layout breakout-layout">
+              <div class="extra-canvas-wrap breakout-wrap">
+                <canvas id="breakoutCanvas" width="720" height="480" tabindex="0" aria-label="Rompé Bloques VEVO"></canvas>
+              </div>
+              <div class="game-info">
+                <div class="mono">ARCADE · PRECISIÓN Y REFLEJOS</div>
+                <h3>Rompé Bloques VEVO</h3>
+                <p>Mové la plataforma para mantener la pelota en juego y destruí todos los bloques. Los bloques reforzados necesitan varios golpes y algunos sueltan mejoras.</p>
+                <div class="stat-row">
+                  <div class="stat-box"><span class="mono">PUNTOS</span><strong id="breakoutScore">0</strong></div>
+                  <div class="stat-box"><span class="mono">RÉCORD</span><strong id="breakoutBest">0</strong></div>
+                  <div class="stat-box"><span class="mono">NIVEL</span><strong id="breakoutLevel">1</strong></div>
+                  <div class="stat-box"><span class="mono">VIDAS</span><strong id="breakoutLives">3</strong></div>
+                </div>
+                <button class="btn primary" id="breakoutStart" type="button">EMPEZAR PARTIDA</button>
+                <div class="game-msg" id="breakoutMsg">Usá ← → o A/D, el mouse o arrastrá con el dedo. Espacio o toque para lanzar.</div>
+                <small>Mejoras: plataforma ancha · multibola · pelota lenta · vida extra · fuego.</small>
+              </div>
+            </div>
+          </div>
       </div>
     </div>
   </section>
@@ -554,9 +674,15 @@
      Poné tu archivo en la carpeta del proyecto (ej: assets/musica.mp3)
      o pegá una URL directa en el atributo src="" de abajo.
      ===================================================================== -->
-<audio id="bgMusic" loop preload="auto" src="assets/Zelda Twilight Princess - Malo Mart EXTENDED_320k.mp3"></audio>
+<audio id="bgMusic" loop preload="none" src="assets/Zelda Twilight Princess - Malo Mart EXTENDED_320k.mp3"></audio>
 
 <script src="script.js"></script>
+<script src="missions.js"></script>
+<script src="missions-hub.js"></script>
+<script src="expansion-beta.js"></script>
+<script src="extra-games.js"></script>
+<script src="arcade-polish.js" defer></script>
+<script src="arcade-control.js" defer></script>
 
 </body>
 </html>

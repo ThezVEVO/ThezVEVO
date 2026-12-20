@@ -226,10 +226,18 @@ function sfx(kind = 'tap') {
     start:[[392.00, 0.1, 'triangle', 0.022], [523.25, 0.14, 'triangle', 0.024, 0.09]],
     merge:[[440, 0.09, 'sine', 0.024], [659.25, 0.14, 'triangle', 0.024, 0.06], [880, 0.18, 'sine', 0.02, 0.12]],
     flip: [[640, 0.07, 'sine', 0.02], [760, 0.07, 'sine', 0.018, 0.08], [900, 0.08, 'sine', 0.016, 0.16]],
-    jackpot:[[523.25, 0.14, 'triangle', 0.032], [659.25, 0.14, 'triangle', 0.032, 0.1], [783.99, 0.16, 'triangle', 0.032, 0.2], [1046.5, 0.36, 'sine', 0.035, 0.31]]
+    jackpot:[[523.25, 0.14, 'triangle', 0.032], [659.25, 0.14, 'triangle', 0.032, 0.1], [783.99, 0.16, 'triangle', 0.032, 0.2], [1046.5, 0.36, 'sine', 0.035, 0.31]],
+    shoot: [[740, 0.045, 'square', 0.012], [520, 0.055, 'triangle', 0.008, 0.025]],
+    explosion: [[180, 0.16, 'sawtooth', 0.026], [110, 0.22, 'triangle', 0.022, 0.045], [65, 0.19, 'sine', 0.018, 0.12]],
+    powerup: [[660, 0.09, 'sine', 0.022], [880, 0.11, 'triangle', 0.024, 0.07], [1320, 0.16, 'sine', 0.02, 0.14]],
+    bounce: [[310, 0.055, 'triangle', 0.015]],
+    paddle: [[440, 0.07, 'triangle', 0.018], [620, 0.045, 'sine', 0.012, 0.025]]
   };
   (map[kind] || map.tap).forEach(args => playTone(...args));
 }
+
+// API compartida para los minijuegos cargados en módulos independientes.
+window.vevoSfx = sfx;
 
 function playBgMusic() {
   if (!musicOn || !bgMusicEl || !bgMusicEl.getAttribute('src')) return;
@@ -245,7 +253,7 @@ let coins = Number(localStorage.vevoCoins ?? 50);
 let globalScore = Number(localStorage.vevoGlobalScore ?? 0);
 var profileStore;
 function setCoins(n) {
-  coins = Math.max(0, Math.floor(n));
+  coins = Math.max(0, Math.round(Number(n) * 100) / 100);
   localStorage.vevoCoins = coins;
   const setText = (sel, val) => {
     const el = $(sel);
@@ -258,6 +266,8 @@ function setCoins(n) {
 }
 function addScore(pts) {
   globalScore += pts;
+  const activeRoom = [...document.querySelectorAll('[id^="room-"]')].find(el => el.offsetParent !== null && getComputedStyle(el).display !== 'none');
+  if (Number(pts) > 0) window.dispatchEvent(new CustomEvent('thez:game-complete', { detail: { id: activeRoom?.id || 'arcade-general', score: Number(pts) || 0 } }));
   localStorage.vevoGlobalScore = globalScore;
   const gs = $('#globalScore');
   if (gs) gs.textContent = globalScore;
@@ -286,11 +296,7 @@ addScore(0);
   avatar.draggable = false;
   avatar.setAttribute('title', claimed ? 'Easter egg descubierto' : '¿Y si tocás acá...?');
 
-  const counter = document.createElement('div');
-  counter.className = 'avatar-secret-counter';
-  counter.setAttribute('aria-live', 'polite');
-  counter.textContent = claimed ? '✓ LOGRO DESBLOQUEADO' : `${clicks} / ${TARGET_CLICKS}`;
-  avatarWrap.appendChild(counter);
+  // El progreso permanece oculto: el contador arruinaba el easter egg.
 
   avatar.addEventListener('click', (event) => {
     if (claimed || clicks >= TARGET_CLICKS) return;
@@ -298,7 +304,7 @@ addScore(0);
 
     clicks = Math.min(TARGET_CLICKS, clicks + 1);
     localStorage.setItem(COUNT_KEY, String(clicks));
-    counter.textContent = `${clicks} / ${TARGET_CLICKS}`;
+
 
     // Reacción visual + indicador flotante por cada toque.
     avatar.classList.remove('avatar-secret-tap');
@@ -321,7 +327,7 @@ addScore(0);
       localStorage.setItem(CLAIMED_KEY, 'true');
       setCoins(coins + REWARD);
       avatar.style.cursor = 'default';
-      counter.textContent = '★ LOGRO DESBLOQUEADO';
+
       avatar.classList.add('avatar-secret-unlocked');
       sfx('jackpot');
       showToast('🏆 ¡LOGRO SECRETO DESBLOQUEADO: FANÁTICO DE THEZ! +1.000 FICHAS');
@@ -376,7 +382,13 @@ const TROPHIES = [
   { id: 'mate_omega', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-crown.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Omega del Mate', desc: 'Sumá 1.100+ puntos en Atrapá el Mate.', reward: 2100, check: p => (p.stats.catchBest || 0) >= 1100 },
   { id: 'suika_omega', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-suika.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Singularity Suika', desc: 'Llegá a 6.500+ puntos en Suika VEVO.', reward: 2600, check: p => (p.stats.suikaBest || 0) >= 6500 },
   { id: 'score_120k', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-fire.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Deidad del Archivo', desc: 'Alcanzá 120.000 de Score Global.', reward: 6500, check: p => (p.stats.globalScore || 0) >= 120000 },
-  { id: 'fanatico_thez', ico: '🕵️', name: 'Fanático de Thez', desc: 'Encontraste el secreto. Algunos hacen clic; vos no sabés cuándo parar.', reward: 0, hidden: true, check: () => localStorage.getItem('vevoAvatarSecretClaimed') === 'true' }
+  { id: 'fanatico_thez', ico: '🕵️', name: 'Fanático de Thez', desc: 'Encontraste el secreto. Algunos hacen clic; vos no sabés cuándo parar.', reward: 0, hidden: true, check: () => localStorage.getItem('vevoAvatarSecretClaimed') === 'true' },
+  { id: 'invaders-clear', ico: '🚀', name: 'Defensor de la órbita', desc: 'Destruí 20 invasores en una partida de Space Invaders.', reward: 0, check: () => { try { return JSON.parse(localStorage.getItem('thezExtraAchievements') || '[]').includes('invaders-clear'); } catch { return false; } } },
+  { id: 'invaders-score', ico: '✦', name: 'Piloto de élite', desc: 'Conseguí 1.000 puntos en Space Invaders.', reward: 0, check: () => { try { return JSON.parse(localStorage.getItem('thezExtraAchievements') || '[]').includes('invaders-score'); } catch { return false; } } },
+  { id: 'breakout-first', ico: '🧱', name: 'Primer impacto', desc: 'Destruí 10 bloques en Rompé Bloques VEVO.', reward: 100, check: p => (p.stats.breakoutBricks || 0) >= 10 },
+  { id: 'breakout-score', ico: '🏓', name: 'Rompeparedes', desc: 'Conseguí 1.000 puntos en Rompé Bloques VEVO.', reward: 180, check: p => (p.stats.breakoutBest || 0) >= 1000 },
+  { id: 'breakout-levels', ico: '🏆', name: 'Arquitecto del caos', desc: 'Superá 5 niveles en Rompé Bloques VEVO.', reward: 350, check: p => (p.stats.breakoutLevel || 0) >= 5 },
+  { id: 'breakout-powerups', ico: '⚡', name: 'Coleccionista de energía', desc: 'Recolectá 10 mejoras en Rompé Bloques VEVO.', reward: 220, check: p => (p.stats.breakoutPowerups || 0) >= 10 }
 ];
 
 const PROFILE_STORE_KEY = 'vevoProfilesV1';
@@ -478,9 +490,24 @@ function renderCardImg(card, locked = false, className = '') {
   if (locked) {
     return `<div class="tcard-placeholder ${className}">BLOQUEADA<br>${starsText}</div>`;
   }
-  const safeImg = (card.img || '').replace(/"/g, '');
-  const fallback = `<div class="tcard-placeholder ${className}">${card.name}<br>${starsText}</div>`.replace(/"/g, '&quot;');
-  return `<img src="${safeImg}" alt="${card.name}" class="${className}" loading="lazy" onerror="this.outerHTML='${fallback}'">`;
+
+  // Carga WebP liviano primero; conserva el PNG original como respaldo.
+  const original = String(card.img || '').replace(/"/g, '');
+  const optimized = original
+    .replace(/^assets\/cards\//, 'assets/cards/optimized/')
+    .replace(/\.png$/i, '.webp');
+  const isGachaReveal = className.includes('gacha-eager');
+  const fallbackText = String(card.name || 'Carta').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+  const fallback = `<div class="tcard-placeholder">${fallbackText}<br>${starsText}</div>`
+    .replace(/"/g, '&quot;');
+
+  return `<img src="${optimized}" data-original="${original}" alt="${fallbackText}"
+    class="${className}" width="900" height="1200"
+    loading="${isGachaReveal ? 'eager' : 'lazy'}" decoding="async"
+    ${isGachaReveal ? 'fetchpriority="high"' : ''}
+    onerror="if(this.dataset.original && this.src.indexOf(this.dataset.original)===-1){this.src=this.dataset.original;this.dataset.original='';}else{this.outerHTML='${fallback}'}">`;
 }
 
 function getValidFavoriteCard() {
@@ -663,6 +690,10 @@ function syncActiveProfileProgress() {
     simonBest: Math.max(prof.stats?.simonBest || 0, typeof simonBest !== 'undefined' ? simonBest : 0),
     rouletteWins: Math.max(prof.stats?.rouletteWins || 0, typeof rouletteWins !== 'undefined' ? rouletteWins : 0),
     suikaBest: Math.max(prof.stats?.suikaBest || 0, typeof suikaScore !== 'undefined' ? suikaScore : 0),
+    breakoutBest: Math.max(prof.stats?.breakoutBest || 0, Number(localStorage.getItem('vevoBreakoutBest') || 0)),
+    breakoutBricks: Math.max(prof.stats?.breakoutBricks || 0, Number(localStorage.getItem('vevoBreakoutBricks') || 0)),
+    breakoutLevel: Math.max(prof.stats?.breakoutLevel || 0, Number(localStorage.getItem('vevoBreakoutLevel') || 0)),
+    breakoutPowerups: Math.max(prof.stats?.breakoutPowerups || 0, Number(localStorage.getItem('vevoBreakoutPowerups') || 0)),
     uniqueCards,
     globalScore: Math.max(prof.stats?.globalScore || 0, globalScore)
   };
@@ -742,12 +773,18 @@ function renderProfileUI() {
   const galleryPanel = $('#profileGalleryPanel');
   const galleryBtn = $('#profileTabGalleryBtn');
   const isGallery = profileViewTab === 'gallery';
+  const isInventory = profileViewTab === 'inventory';
+  const inventoryPanel = $('#profileInventoryPanel');
+  const inventoryBtn = $('#profileInventoryBtn');
 
   if (galleryPanel) galleryPanel.style.display = isGallery ? '' : 'none';
-  if (gridEl) gridEl.style.display = isGallery ? 'none' : '';
+  if (inventoryPanel) inventoryPanel.style.display = isInventory ? '' : 'none';
+  if (inventoryBtn) inventoryBtn.classList.toggle('primary', isInventory);
+  if (gridEl) gridEl.style.display = (isGallery || isInventory) ? 'none' : '';
   if (galleryBtn) galleryBtn.classList.toggle('primary', isGallery);
-  if (formEl) formEl.style.display = (!isGallery && isEditingProfile) ? '' : 'none';
-  if (editBtn) editBtn.style.display = (!isGallery && isSaved && !isEditingProfile) ? '' : 'none';
+  if (galleryBtn) galleryBtn.classList.toggle('primary', isGallery);
+  if (formEl) formEl.style.display = (!isGallery && !isInventory && isEditingProfile) ? '' : 'none';
+  if (editBtn) editBtn.style.display = (!isGallery && !isInventory && isSaved && !isEditingProfile) ? '' : 'none';
   if (cancelBtn) cancelBtn.style.display = isSaved ? '' : 'none';
   if (gridEl) gridEl.style.gridTemplateColumns = isEditingProfile ? '' : '1fr';
 
@@ -957,6 +994,13 @@ if ($('#profileBackMainBtn')) {
   };
 }
 
+if ($('#profileInventoryBtn')) {
+  $('#profileInventoryBtn').onclick = () => { profileViewTab = profileViewTab === 'inventory' ? 'main' : 'inventory'; renderProfileUI(); sfx('tap'); };
+}
+if ($('#profileInventoryBackBtn')) {
+  $('#profileInventoryBackBtn').onclick = () => { profileViewTab = 'main'; renderProfileUI(); sfx('tap'); };
+}
+
 if ($('#headerProfileBtn')) {
   $('#headerProfileBtn').onclick = () => {
     profileViewTab = 'main';
@@ -1021,10 +1065,13 @@ $('#soundToggle').onclick = () => {
 /* --- PESTAÑAS DEL ARCADE --- */
 $$('.arcade-tab').forEach(btn => {
   btn.onclick = () => {
+    const previous = document.querySelector('.arcade-tab.active')?.dataset.tab;
+    if (previous && previous !== btn.dataset.tab) window.dispatchEvent(new CustomEvent('vevo:arcade-tab-leave', {detail:{tab:previous}}));
     $$('.arcade-tab').forEach(b => b.classList.remove('active'));
     $$('.game-room').forEach(r => r.classList.remove('active'));
     btn.classList.add('active');
     $('#room-' + btn.dataset.tab).classList.add('active');
+    window.dispatchEvent(new CustomEvent('vevo:arcade-tab', {detail:{tab:btn.dataset.tab}}));
     sfx('tap');
     if (btn.dataset.tab === 'catch') resizeCatchCanvas();
     if (btn.dataset.tab === 'suika') resizeSuikaCanvas();
@@ -1071,6 +1118,7 @@ $('#catchStart').onclick = () => {
 };
 
 function catchLoop() {
+  if (window.__thezArcadePaused?.('catch')) return;
   if (!catchRunning || !catchCanvas || !catchCtx) return;
   const w = catchCanvas.width, h = catchCanvas.height;
   catchCtx.clearRect(0, 0, w, h);
@@ -1145,14 +1193,17 @@ function lightPad(idx, ms = 320) {
   setTimeout(() => pad.classList.remove('lit'), ms);
 }
 
+let simonSeqToken = 0;
 function playSimonSeq() {
+  const token = ++simonSeqToken;
   simonPlaying = true;
   simonStep = 0;
   $('#simonMsg').textContent = 'Observá la secuencia...';
   simonSeq.forEach((idx, i) => {
-    setTimeout(() => lightPad(idx, 280), i * 520 + 250);
+    setTimeout(() => { if (token === simonSeqToken && !window.__thezArcadePaused?.('simon')) lightPad(idx, 280); }, i * 520 + 250);
   });
   setTimeout(() => {
+    if (token !== simonSeqToken || window.__thezArcadePaused?.('simon')) return;
     simonPlaying = false;
     $('#simonMsg').textContent = 'Tu turno: repetí la secuencia.';
   }, simonSeq.length * 520 + 350);
@@ -1227,14 +1278,21 @@ function getRouletteColor(num) {
 function buildRouletteWheel() {
   const wheel = $('#rouletteWheel');
   if (!wheel) return;
+  // El disco contiene únicamente sectores de color. El medallón queda fijo en el centro.
+  const hub = wheel.querySelector('.roulette-center');
+  if (hub) wheel.parentElement.appendChild(hub);
   const step = 360 / ROULETTE_ORDER.length;
   const stops = ROULETTE_ORDER.map((num, idx) => {
     const start = (idx * step).toFixed(4);
     const end = ((idx + 1) * step).toFixed(4);
-    const color = num === 0 ? '#1e8f61' : (RED_NUMBERS.has(num) ? '#b8293d' : '#1b1922');
+    const color = num === 0 ? '#159765' : (RED_NUMBERS.has(num) ? '#c52d43' : '#171923');
     return `${color} ${start}deg ${end}deg`;
   });
+  wheel.querySelectorAll('.roulette-pocket-number').forEach(node => node.remove());
   wheel.style.background = `conic-gradient(${stops.join(', ')})`;
+  wheel.style.transform = `rotate(${rouletteAngle}deg)`;
+  wheel.style.transformOrigin = '50% 50%';
+  wheel.style.willChange = 'transform';
 }
 buildRouletteWheel();
 
@@ -1294,19 +1352,33 @@ if (rouletteSpinBtn) {
     rouletteAngle += 360 * 5 + delta;
 
     const wheel = $('#rouletteWheel');
-    if (wheel) wheel.style.transform = `rotate(${rouletteAngle}deg)`;
+    if (wheel) {
+      const fromAngle = ((rouletteAngle - (360 * 5 + delta)) % 360 + 360) % 360;
+      const targetAngle = rouletteAngle;
+      wheel.getAnimations().forEach(animation => animation.cancel());
+      wheel.style.transform = `rotate(${fromAngle}deg)`;
+      // Forzar el estado inicial antes de iniciar cada giro evita saltos entre tiradas.
+      void wheel.offsetWidth;
+      const spin = wheel.animate(
+        [{ transform: `rotate(${fromAngle}deg)` }, { transform: `rotate(${targetAngle}deg)` }],
+        { duration: 2600, easing: 'cubic-bezier(0.10, 0.78, 0.16, 1)', fill: 'forwards' }
+      );
+      spin.onfinish = () => {
+        wheel.style.transform = `rotate(${targetAngle}deg)`;
+        spin.cancel();
+      };
+    }
     $('#rouletteMsg').textContent = `Girando... Apostaste ${betVal} fichas al ${rouletteColorPick.toUpperCase()}.`;
 
     setTimeout(() => {
       const colorLabel = outcomeColor === 'green' ? 'VERDE' : outcomeColor === 'red' ? 'ROJO' : 'NEGRO';
-      const centerEl = $('#rouletteResultNum');
       const colorEl = $('#rouletteResultColor');
-      if (centerEl) {
-        centerEl.textContent = outcomeNum;
-        centerEl.style.color = outcomeColor === 'green' ? 'var(--green)' : (outcomeColor === 'red' ? 'var(--red2)' : 'var(--text)');
+      if (colorEl) {
+        colorEl.textContent = colorLabel;
+        colorEl.style.color = outcomeColor === 'green' ? 'var(--green)' : (outcomeColor === 'red' ? 'var(--red2)' : 'var(--text)');
       }
-      if (colorEl) colorEl.textContent = colorLabel;
-      $('#rouletteLast').textContent = `${outcomeNum} ${colorLabel[0]}`;
+      const lastEl = $('#rouletteLast');
+      if (lastEl) lastEl.textContent = colorLabel;
 
       const colorHit = outcomeColor === rouletteColorPick;
       const payout = colorHit ? betVal * (outcomeColor === 'green' ? 14 : 2) : 0;
@@ -1318,11 +1390,11 @@ if (rouletteSpinBtn) {
         localStorage.vevoRouletteWins = rouletteWins;
         if (rouletteWinsEl) rouletteWinsEl.textContent = rouletteWins;
         playRouletteWinChime(outcomeColor === 'green');
-        $('#rouletteMsg').textContent = `¡Salió ${outcomeNum} ${colorLabel}! Ganaste +${payout} fichas.`;
+        $('#rouletteMsg').textContent = `¡Salió ${colorLabel}! Ganaste +${payout} fichas.`;
       } else {
         playRouletteLoseThud();
-        $('#rouletteMsg').textContent = `¡Salió ${outcomeNum} ${colorLabel}! Perdiste ${betVal} fichas.`;
-        showGameOver($('#room-highlow .game-stage'), `Salió ${outcomeNum} ${colorLabel} · -${betVal} fichas`, () => { rouletteSpinning = false; });
+        $('#rouletteMsg').textContent = `¡Salió ${colorLabel}! Perdiste ${betVal} fichas.`;
+        // Perder una apuesta no es game over: mantenemos la mesa disponible para otra tirada.
       }
       rouletteSpinning = false;
     }, 2450);
@@ -1406,6 +1478,7 @@ $('#suikaRestart').onclick = () => {
 };
 
 function suikaLoop() {
+  if (window.__thezArcadePaused?.('suika')) { requestAnimationFrame(suikaLoop); return; }
   if (!suikaCanvas || !suikaCtx) return;
   const w = suikaCanvas.width, h = suikaCanvas.height;
   if (w > 0) {
@@ -1843,7 +1916,7 @@ function doGachaPull(count) {
       const badge = c.rarity === 'legendary' ? `${starsText} LEGENDARIA` : `${starsText} ${c.rarity.toUpperCase()}`;
       return `<div class="gacha-pull-card ${c.rarity}" style="animation-delay:${idx * (hasLegendary ? 100 : 55)}ms">
         <div class="mono" style="font-size:9px;color:${c.rarity === 'legendary' ? 'var(--gold)' : ''}">${badge}</div>
-        <div class="tcard-art" style="margin-top:6px">${renderCardImg(c, false)}</div>
+        <div class="tcard-art" style="margin-top:6px">${renderCardImg(c, false, 'gacha-eager')}</div>
         <div style="font:600 13px var(--display);margin-top:6px;text-transform:uppercase">${c.name}</div>
         <p class="tcard-desc" style="margin-top:4px;min-height:auto">${c.desc}</p>
       </div>`;
@@ -1877,6 +1950,7 @@ function doGachaPull(count) {
     ? `¡Multi x10 completada! Mejor carta: ${best.name} (${best.rarity.toUpperCase()}). Cerrá el panel cuando quieras.`
     : `¡Tirada x1! Te salió ${best.name} (${best.rarity.toUpperCase()}). Cerrá el panel cuando quieras.`;
   saveCards();
+  window.dispatchEvent(new CustomEvent('thez:gacha-pull', { detail: { count } }));
 }
 function closePullStage() {
   const stage = $('#gachaPullStage');
@@ -1941,7 +2015,7 @@ function renderProfileShopBadges() {
     return;
   }
   container.innerHTML = unlocked.map(it => {
-    const tierClass = it.price > 1000 ? 'legendary' : (it.price >= 500 ? 'epic' : '');
+    const tierClass = it.price > 1000 ? 'legendary' : (it.price >= 500 ? 'epic' : (it.price >= 250 ? 'rare' : 'common'));
     return `<span class="shop-badge-chip ${tierClass}" title="Insignia obtenida al canjear: ${it.name}">${it.ico} ${it.profileBadge}</span>`;
   }).join('');
 }
@@ -2036,3 +2110,7 @@ if (exchangeThezosBtn) {
 }
 renderVevoShop();
 renderProfileShopBadges();
+
+window.addEventListener('thez:trophies-updated', () => { if (typeof renderProfileUI === 'function') renderProfileUI(); });
+
+;(()=>{window.addEventListener('vevo:arcade-resume',e=>{const tab=e.detail?.tab;if(tab==='catch'&&catchRunning)requestAnimationFrame(catchLoop);if(tab==='simon'&&simonSeq.length){simonSeqToken++;simonPlaying=false;playSimonSeq();}});window.addEventListener('vevo:arcade-pause',e=>{if(e.detail?.tab==='simon'){simonSeqToken++;simonPlaying=false;}});})();
