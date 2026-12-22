@@ -136,83 +136,6 @@ function playTone(freq, dur = 0.14, type = 'sine', vol = 0.025, delay = 0) {
   o.stop(now + dur + 0.04);
 }
 
-function playRouletteClack(intensity = 1, delay = 0) {
-  if (!audioCtx || !musicOn) return;
-  const now = audioCtx.currentTime + delay;
-  const len = Math.floor(audioCtx.sampleRate * 0.032);
-  const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-  const data = buf.getChannelData(0);
-  for (let i = 0; i < len; i++) {
-    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.22));
-  }
-  const noise = audioCtx.createBufferSource();
-  noise.buffer = buf;
-
-  const filter = audioCtx.createBiquadFilter();
-  filter.type = 'bandpass';
-  filter.frequency.setValueAtTime(1650 + intensity * 750, now);
-  filter.Q.setValueAtTime(3.6, now);
-
-  const g = audioCtx.createGain();
-  const peak = Math.max(0.008, Math.min(0.09, 0.055 * intensity));
-  g.gain.setValueAtTime(0.0001, now);
-  g.gain.linearRampToValueAtTime(peak, now + 0.002);
-  g.gain.exponentialRampToValueAtTime(0.0001, now + 0.03);
-
-  noise.connect(filter);
-  filter.connect(g);
-  g.connect(audioCtx.destination);
-  noise.start(now);
-  noise.stop(now + 0.035);
-
-  const body = audioCtx.createOscillator();
-  const bodyGain = audioCtx.createGain();
-  body.type = 'sine';
-  body.frequency.setValueAtTime(420 + intensity * 190, now);
-  body.frequency.exponentialRampToValueAtTime(145, now + 0.024);
-  bodyGain.gain.setValueAtTime(0.022 * intensity, now);
-  bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.028);
-  body.connect(bodyGain);
-  bodyGain.connect(audioCtx.destination);
-  body.start(now);
-  body.stop(now + 0.032);
-}
-
-function playRouletteWinChime(isGreen = false) {
-  if (!audioCtx || !musicOn) return;
-  const notes = isGreen ? [880, 1174.66, 1567.98, 2093.0] : [783.99, 1046.5, 1318.5];
-  notes.forEach((freq, i) => {
-    const start = audioCtx.currentTime + i * 0.09;
-    const o = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    o.type = 'sine';
-    o.frequency.setValueAtTime(freq, start);
-    g.gain.setValueAtTime(0.0001, start);
-    g.gain.linearRampToValueAtTime(0.038, start + 0.012);
-    g.gain.exponentialRampToValueAtTime(0.0001, start + 0.55);
-    o.connect(g);
-    g.connect(audioCtx.destination);
-    o.start(start);
-    o.stop(start + 0.6);
-  });
-}
-
-function playRouletteLoseThud() {
-  if (!audioCtx || !musicOn) return;
-  const now = audioCtx.currentTime;
-  const o = audioCtx.createOscillator();
-  const g = audioCtx.createGain();
-  o.type = 'triangle';
-  o.frequency.setValueAtTime(155, now);
-  o.frequency.exponentialRampToValueAtTime(68, now + 0.28);
-  g.gain.setValueAtTime(0.035, now);
-  g.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
-  o.connect(g);
-  g.connect(audioCtx.destination);
-  o.start(now);
-  o.stop(now + 0.35);
-}
-
 function sfx(kind = 'tap') {
   if (!musicOn) return;
   ensureAudio();
@@ -263,16 +186,22 @@ function setCoins(n) {
   setText('#cardCoins', coins);
   setText('#betBalance', coins);
   setText('#shopCoins', coins);
+  setText('#missionsCoinBalance', coins);
+  setText('#profileCoinsCount', coins.toLocaleString('es-AR'));
 }
-function addScore(pts) {
+function addScore(pts, completedGameId, options = {}) {
+  pts = Number(pts) || 0;
   globalScore += pts;
   const activeRoom = [...document.querySelectorAll('[id^="room-"]')].find(el => el.offsetParent !== null && getComputedStyle(el).display !== 'none');
-  if (Number(pts) > 0) window.dispatchEvent(new CustomEvent('thez:game-complete', { detail: { id: activeRoom?.id || 'arcade-general', score: Number(pts) || 0 } }));
+  if (options.liveRun && pts > 0) window.dispatchEvent(new CustomEvent('thez:game-progress', { detail: { id: completedGameId, score: pts } }));
+  else if (Number(pts) > 0 || completedGameId) window.dispatchEvent(new CustomEvent('thez:game-complete', { detail: { id: completedGameId || activeRoom?.id || 'arcade-general', score: Number(pts) || 0, completedRun: Boolean(completedGameId) } }));
   localStorage.vevoGlobalScore = globalScore;
   const gs = $('#globalScore');
   if (gs) gs.textContent = globalScore;
+  const arcadeScore = $('#arcadeGlobalScore');
+  if (arcadeScore) arcadeScore.textContent = globalScore;
   if (profileStore && Array.isArray(profileStore.profiles) && profileStore.profiles.length && typeof syncActiveProfileProgress === 'function') {
-    syncActiveProfileProgress();
+    syncActiveProfileProgress(options.liveRun === true);
   }
 }
 setCoins(coins);
@@ -326,6 +255,8 @@ addScore(0);
       claimed = true;
       localStorage.setItem(CLAIMED_KEY, 'true');
       setCoins(coins + REWARD);
+      window.vevoGrantEasterEggCosmetics?.();
+      window.dispatchEvent(new CustomEvent('thez:easter-egg-unlocked'));
       avatar.style.cursor = 'default';
 
       avatar.classList.add('avatar-secret-unlocked');
@@ -335,6 +266,7 @@ addScore(0);
     }
   });
 })();
+
 
 
 /* --- PERFILES SIN CUENTA, BANNER, FOTO Y TROFEOS --- */
@@ -348,18 +280,15 @@ const BANNER_PRESETS = {
 const TROPHIES = [
   { id: 'mate_pro', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-mate.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Matero Nocturno', desc: 'Sumá 90+ puntos en Atrapá el Mate.', reward: 120, check: p => (p.stats.catchBest || 0) >= 90 },
   { id: 'simon_mind', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-brain.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Memoria VEVO', desc: 'Alcanzá la ronda 12 en Simón VEVO.', reward: 160, check: p => (p.stats.simonBest || 0) >= 12 },
-  { id: 'roulette_luck', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-wheel.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Crupier del Club', desc: 'Ganá al menos 3 tiradas en la Ruleta VEVO.', reward: 140, check: p => (p.stats.rouletteWins || 0) >= 3 },
   { id: 'suika_chef', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-suika.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Maestro Suika', desc: 'Llegá a 350+ puntos en Suika VEVO.', reward: 220, check: p => (p.stats.suikaBest || 0) >= 350 },
   { id: 'card_hunter', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-cards.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Coleccionista', desc: 'Desbloqueá 15 o más cartas únicas.', reward: 240, check: p => (p.stats.uniqueCards || 0) >= 15 },
   { id: 'card_vault', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-vault.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Archivo VEVO', desc: 'Desbloqueá 35 o más cartas únicas.', reward: 450, check: p => (p.stats.uniqueCards || 0) >= 35 },
-  { id: 'roulette_streak', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-dice.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Mesa Caliente', desc: 'Ganá 15 tiradas en la Ruleta VEVO.', reward: 320, check: p => (p.stats.rouletteWins || 0) >= 15 },
   { id: 'simon_master', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-bolt.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Reflejo After Dark', desc: 'Alcanzá la ronda 20 en Simón VEVO.', reward: 400, check: p => (p.stats.simonBest || 0) >= 20 },
   { id: 'suika_legend', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-melon.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Titán de la Fusión', desc: 'Llegá a 800+ puntos en Suika VEVO.', reward: 520, check: p => (p.stats.suikaBest || 0) >= 800 },
   { id: 'score_1k', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-cup.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Leyenda After Dark', desc: 'Alcanzá 3.500 de Score Global.', reward: 650, check: p => (p.stats.globalScore || 0) >= 3500 },
   { id: 'mate_titan', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-mate.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Termo Eterno', desc: 'Sumá 180+ puntos en Atrapá el Mate.', reward: 320, check: p => (p.stats.catchBest || 0) >= 180 },
   { id: 'mate_god', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-crown.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Señor del Mate', desc: 'Sumá 320+ puntos en Atrapá el Mate.', reward: 580, check: p => (p.stats.catchBest || 0) >= 320 },
   { id: 'simon_god', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-bolt.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Orquesta VEVO', desc: 'Alcanzá la ronda 30 en Simón VEVO.', reward: 700, check: p => (p.stats.simonBest || 0) >= 30 },
-  { id: 'roulette_vip', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-gem.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Mesa VIP', desc: 'Ganá 35 tiradas en la Ruleta VEVO.', reward: 620, check: p => (p.stats.rouletteWins || 0) >= 35 },
   { id: 'suika_god', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-suika.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Rey de la Sandía', desc: 'Llegá a 1.500+ puntos en Suika VEVO.', reward: 900, check: p => (p.stats.suikaBest || 0) >= 1500 },
   { id: 'card_master', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-star.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Curador Supremo', desc: 'Desbloqueá 45 o más cartas únicas.', reward: 780, check: p => (p.stats.uniqueCards || 0) >= 45 },
   { id: 'card_full', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-galaxy.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Álbum Completo', desc: 'Desbloqueá las 50 cartas del archivo.', reward: 1200, check: p => (p.stats.uniqueCards || 0) >= 50 },
@@ -367,14 +296,12 @@ const TROPHIES = [
   { id: 'score_15k', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-cup.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Fuera de Órbita', desc: 'Alcanzá 15.000 de Score Global.', reward: 1600, check: p => (p.stats.globalScore || 0) >= 15000 },
   { id: 'mate_legend', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-mate.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Caldera Infinita', desc: 'Sumá 500+ puntos en Atrapá el Mate.', reward: 950, check: p => (p.stats.catchBest || 0) >= 500 },
   { id: 'simon_legend', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-bolt.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Virtuoso del Beat', desc: 'Alcanzá la ronda 40 en Simón VEVO.', reward: 1050, check: p => (p.stats.simonBest || 0) >= 40 },
-  { id: 'roulette_king', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-wheel.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Dueño del Casino', desc: 'Ganá 60 tiradas en la Ruleta VEVO.', reward: 1000, check: p => (p.stats.rouletteWins || 0) >= 60 },
   { id: 'suika_mythic', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-suika.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Cosmos Frutal', desc: 'Llegá a 2.500+ puntos en Suika VEVO.', reward: 1350, check: p => (p.stats.suikaBest || 0) >= 2500 },
   { id: 'card_vets', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-cards.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Guardián del Lore', desc: 'Desbloqueá 25 o más cartas únicas.', reward: 340, check: p => (p.stats.uniqueCards || 0) >= 25 },
   { id: 'score_25k', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-star.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Soberano Nocturno', desc: 'Alcanzá 25.000 de Score Global.', reward: 2200, check: p => (p.stats.globalScore || 0) >= 25000 },
   { id: 'score_40k', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-crown.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Mito del After Dark', desc: 'Alcanzá 40.000 de Score Global.', reward: 3000, check: p => (p.stats.globalScore || 0) >= 40000 },
   { id: 'mate_astral', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-mate.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Mate Astral', desc: 'Sumá 750+ puntos en Atrapá el Mate.', reward: 1400, check: p => (p.stats.catchBest || 0) >= 750 },
   { id: 'simon_astral', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-bolt.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Sintetizador VEVO', desc: 'Alcanzá la ronda 50 en Simón VEVO.', reward: 1500, check: p => (p.stats.simonBest || 0) >= 50 },
-  { id: 'roulette_mythic', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-gem.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Banca del Club', desc: 'Ganá 90 tiradas en la Ruleta VEVO.', reward: 1450, check: p => (p.stats.rouletteWins || 0) >= 90 },
   { id: 'suika_eternal', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-melon.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Cosecha Eterna', desc: 'Llegá a 4.000+ puntos en Suika VEVO.', reward: 1900, check: p => (p.stats.suikaBest || 0) >= 4000 },
   { id: 'card_epic_club', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-vault.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Círculo Épico', desc: 'Desbloqueá 40 o más cartas únicas.', reward: 600, check: p => (p.stats.uniqueCards || 0) >= 40 },
   { id: 'score_60k', ico: '<img class="ui-svg-icon lg" src="assets/icons/trophy-galaxy.svg" alt="" onerror="this.style.display=\'none\'">', name: 'Eco de Medianoche', desc: 'Alcanzá 60.000 de Score Global.', reward: 3800, check: p => (p.stats.globalScore || 0) >= 60000 },
@@ -388,7 +315,19 @@ const TROPHIES = [
   { id: 'breakout-first', ico: '🧱', name: 'Primer impacto', desc: 'Destruí 10 bloques en Rompé Bloques VEVO.', reward: 100, check: p => (p.stats.breakoutBricks || 0) >= 10 },
   { id: 'breakout-score', ico: '🏓', name: 'Rompeparedes', desc: 'Conseguí 1.000 puntos en Rompé Bloques VEVO.', reward: 180, check: p => (p.stats.breakoutBest || 0) >= 1000 },
   { id: 'breakout-levels', ico: '🏆', name: 'Arquitecto del caos', desc: 'Superá 5 niveles en Rompé Bloques VEVO.', reward: 350, check: p => (p.stats.breakoutLevel || 0) >= 5 },
-  { id: 'breakout-powerups', ico: '⚡', name: 'Coleccionista de energía', desc: 'Recolectá 10 mejoras en Rompé Bloques VEVO.', reward: 220, check: p => (p.stats.breakoutPowerups || 0) >= 10 }
+  { id: 'breakout-powerups', ico: '⚡', name: 'Coleccionista de energía', desc: 'Recolectá 10 mejoras en Rompé Bloques VEVO.', reward: 220, check: p => (p.stats.breakoutPowerups || 0) >= 10 },
+  { id: "orbit-first", ico: "◉", name: "Rompeórbitas", desc: "Atravesá 10 escudos en total en Órbita VEVO.", reward: 100, check: p => (p.stats.orbitRings || 0) >= 10 },
+  { id: "orbit-sectors", ico: "◎", name: "Núcleo libre", desc: "Superá 3 sectores en una expedición de Órbita VEVO.", reward: 200, check: p => (p.stats.orbitStages || 0) >= 3 },
+  { id: "orbit-force", ico: "✦", name: "Reactor de plasma", desc: "Alcanzá Fuerza nivel 5 en Órbita VEVO.", reward: 300, check: p => (p.stats.orbitForce || 0) >= 5 },
+  { id: "orbit-master", ico: "☄", name: "Singularidad VEVO", desc: "Superá 8 sectores en una expedición de Órbita VEVO.", reward: 650, check: p => (p.stats.orbitStages || 0) >= 8 },
+  { id: "prisma-first", ico: "▦", name: "Luz prismática", desc: "Completá 5 filas en una partida de TETRIS.", reward: 100, check: p => (p.stats.prismaLines || 0) >= 5 },
+  { id: "prisma-combo", ico: "◆", name: "Cadena de cristal", desc: "Eliminá 3 filas de una sola vez en TETRIS.", reward: 200, check: p => (p.stats.prismaMulti || 0) >= 3 },
+  { id: "prisma-score", ico: "✧", name: "Mente geométrica", desc: "Conseguí 1.500 puntos en TETRIS.", reward: 350, check: p => (p.stats.prismaBest || 0) >= 1500 },
+  { id: "prisma-master", ico: "♛", name: "Arquitecto TETRIS", desc: "Completá 30 filas en una partida de TETRIS.", reward: 650, check: p => (p.stats.prismaLines || 0) >= 30 },
+  { id: "abyss-first", ico: "↧", name: "Al fondo del pozo", desc: "Atravesá 15 plataformas en total en Caída Abisal.", reward: 100, check: p => (p.stats.abyssFloors || 0) >= 15 },
+  { id: "abyss-combo", ico: "⚡", name: "Caída meteórica", desc: "Atravesá 3 huecos seguidos en Caída Abisal.", reward: 180, check: p => (p.stats.abyssCombo || 0) >= 3 },
+  { id: "abyss-sectors", ico: "◈", name: "Explorador del abismo", desc: "Superá 3 sectores en una partida de Caída Abisal.", reward: 350, check: p => (p.stats.abyssStages || 0) >= 3 },
+  { id: "abyss-master", ico: "✷", name: "Horizonte infinito", desc: "Conseguí 2.500 puntos en Caída Abisal.", reward: 650, check: p => (p.stats.abyssBest || 0) >= 2500 }
 ];
 
 const PROFILE_STORE_KEY = 'vevoProfilesV1';
@@ -400,11 +339,13 @@ let thezos = Number(localStorage.getItem(SHOP_THEZOS_KEY) || 0);
 let shopHistory = [];
 try {
   shopHistory = JSON.parse(localStorage.getItem(SHOP_HISTORY_KEY) || '[]') || [];
+  shopHistory = shopHistory.map(h => ({...h, expiresAt: Number(h.expiresAt) || Date.now()+86400000}));
 } catch {
   shopHistory = [];
 }
+try { localStorage.setItem(SHOP_HISTORY_KEY, JSON.stringify(shopHistory)); } catch {}
 const VEVO_SHOP_ITEMS = [
-  { id: 'saludo_directo', ico: '🎙️', name: 'Cambiar el Título del Directo', price: 150, badge: 'COMUNIDAD', profileBadge: 'VOZ DEL CHAT', desc: 'Podes elegir el titulo de 3 directo.' },
+  { id: 'saludo_directo', ico: '🎙️', name: 'Elegir el próximo título del stream', price: 150, badge: 'COMUNIDAD', profileBadge: '', desc: 'Elegí el próximo título del stream.' },
   { id: 'rol_discord', ico: '🛡️', name: 'Rol Exclusivo Discord', price: 250, badge: 'CLUB', profileBadge: 'GUARDIÁN VEVO', desc: 'Rango especial dentro del servidor de Discord.' },
   { id: 'revisar_clip', ico: '🎬', name: 'Reacción a lo que Quieras', price: 350, badge: 'STREAM', profileBadge: 'DIRECTOR DE CLIPS', desc: 'Thez reacciona en directo a un video que elijas.' },
   { id: 'cofre_cartas', ico: '🃏', name: 'Bono x10 Tiradas Gacha', price: 400, badge: 'ARCADE', profileBadge: 'MAESTRO GACHA', desc: 'Recibí al instante +1600 fichas para hacer una Multi x10.' },
@@ -417,6 +358,17 @@ let claimedTrophies = {};
 try {
   claimedTrophies = JSON.parse(localStorage.getItem(CLAIMED_TROPHIES_KEY) || '{}') || {};
 } catch {}
+// V12: elimina del historial de logros las recompensas del minijuego de apuestas retirado.
+let removedOldBetTrophies = false;
+for (const trophyId of Object.keys(claimedTrophies)) {
+  if (/^(roulette|bet|coinflip|highlow)[_-]/i.test(trophyId)) {
+    delete claimedTrophies[trophyId];
+    removedOldBetTrophies = true;
+  }
+}
+if (removedOldBetTrophies) {
+  try { localStorage.setItem(CLAIMED_TROPHIES_KEY, JSON.stringify(claimedTrophies)); } catch {}
+}
 let favoriteCardId = localStorage.getItem(FAVORITE_CARD_KEY) || '';
 let isEditingProfile = localStorage.getItem('vevoProfileSaved') !== '1';
 let profileViewTab = 'main';
@@ -601,10 +553,20 @@ const DEFAULT_PROFILE_STORE = {
       stats: {
         catchBest: 0,
         simonBest: 0,
-        rouletteWins: 0,
         suikaBest: 0,
         uniqueCards: 0,
-        globalScore: 0
+        globalScore: 0,
+        abyssBest: 0,
+        abyssCombo: 0,
+        abyssFloors: 0,
+        abyssStages: 0,
+        orbitBest: 0,
+        orbitForce: 0,
+        orbitRings: 0,
+        orbitStages: 0,
+        prismaBest: 0,
+        prismaLines: 0,
+        prismaMulti: 0
       }
     }
   ]
@@ -626,10 +588,20 @@ try {
         stats: {
           catchBest: Number(p.stats?.catchBest || 0),
           simonBest: Number(p.stats?.simonBest || 0),
-          rouletteWins: Number(p.stats?.rouletteWins || 0),
           suikaBest: Number(p.stats?.suikaBest || 0),
           uniqueCards: Number(p.stats?.uniqueCards || 0),
-          globalScore: Number(p.stats?.globalScore || 0)
+          globalScore: Number(p.stats?.globalScore || 0),
+          abyssBest: Math.max(Number(p.stats?.abyssBest || 0), Number(localStorage.getItem('vevoNew-abyssBest') || 0)),
+          abyssCombo: Math.max(Number(p.stats?.abyssCombo || 0), Number(localStorage.getItem('vevoNew-abyssCombo') || 0)),
+          abyssFloors: Math.max(Number(p.stats?.abyssFloors || 0), Number(localStorage.getItem('vevoNew-abyssFloors') || 0)),
+          abyssStages: Math.max(Number(p.stats?.abyssStages || 0), Number(localStorage.getItem('vevoNew-abyssStages') || 0)),
+          orbitBest: Math.max(Number(p.stats?.orbitBest || 0), Number(localStorage.getItem('vevoNew-orbitBest') || 0)),
+          orbitForce: Math.max(Number(p.stats?.orbitForce || 0), Number(localStorage.getItem('vevoNew-orbitForce') || 0)),
+          orbitRings: Math.max(Number(p.stats?.orbitRings || 0), Number(localStorage.getItem('vevoNew-orbitRings') || 0)),
+          orbitStages: Math.max(Number(p.stats?.orbitStages || 0), Number(localStorage.getItem('vevoNew-orbitStages') || 0)),
+          prismaBest: Math.max(Number(p.stats?.prismaBest || 0), Number(localStorage.getItem('vevoNew-prismaBest') || 0)),
+          prismaLines: Math.max(Number(p.stats?.prismaLines || 0), Number(localStorage.getItem('vevoNew-prismaLines') || 0)),
+          prismaMulti: Math.max(Number(p.stats?.prismaMulti || 0), Number(localStorage.getItem('vevoNew-prismaMulti') || 0))
         }
       }))
     };
@@ -679,7 +651,8 @@ function claimUnlockedTrophyRewards(prof) {
   }
 }
 
-function syncActiveProfileProgress() {
+let liveProfileRenderTimer = 0;
+function syncActiveProfileProgress(deferRender = false) {
   const prof = getActiveProfile();
   if (!prof) return;
   const uniqueCards = typeof CARDS_DATA !== 'undefined' && typeof ownedCards !== 'undefined'
@@ -688,18 +661,33 @@ function syncActiveProfileProgress() {
   prof.stats = {
     catchBest: Math.max(prof.stats?.catchBest || 0, typeof catchScore !== 'undefined' ? catchScore : 0),
     simonBest: Math.max(prof.stats?.simonBest || 0, typeof simonBest !== 'undefined' ? simonBest : 0),
-    rouletteWins: Math.max(prof.stats?.rouletteWins || 0, typeof rouletteWins !== 'undefined' ? rouletteWins : 0),
     suikaBest: Math.max(prof.stats?.suikaBest || 0, typeof suikaScore !== 'undefined' ? suikaScore : 0),
     breakoutBest: Math.max(prof.stats?.breakoutBest || 0, Number(localStorage.getItem('vevoBreakoutBest') || 0)),
     breakoutBricks: Math.max(prof.stats?.breakoutBricks || 0, Number(localStorage.getItem('vevoBreakoutBricks') || 0)),
     breakoutLevel: Math.max(prof.stats?.breakoutLevel || 0, Number(localStorage.getItem('vevoBreakoutLevel') || 0)),
     breakoutPowerups: Math.max(prof.stats?.breakoutPowerups || 0, Number(localStorage.getItem('vevoBreakoutPowerups') || 0)),
+    abyssBest: Math.max(prof.stats?.abyssBest || 0, Number(localStorage.getItem('vevoNew-abyssBest') || 0)),
+    abyssCombo: Math.max(prof.stats?.abyssCombo || 0, Number(localStorage.getItem('vevoNew-abyssCombo') || 0)),
+    abyssFloors: Math.max(prof.stats?.abyssFloors || 0, Number(localStorage.getItem('vevoNew-abyssFloors') || 0)),
+    abyssStages: Math.max(prof.stats?.abyssStages || 0, Number(localStorage.getItem('vevoNew-abyssStages') || 0)),
+    orbitBest: Math.max(prof.stats?.orbitBest || 0, Number(localStorage.getItem('vevoNew-orbitBest') || 0)),
+    orbitForce: Math.max(prof.stats?.orbitForce || 0, Number(localStorage.getItem('vevoNew-orbitForce') || 0)),
+    orbitRings: Math.max(prof.stats?.orbitRings || 0, Number(localStorage.getItem('vevoNew-orbitRings') || 0)),
+    orbitStages: Math.max(prof.stats?.orbitStages || 0, Number(localStorage.getItem('vevoNew-orbitStages') || 0)),
+    prismaBest: Math.max(prof.stats?.prismaBest || 0, Number(localStorage.getItem('vevoNew-prismaBest') || 0)),
+    prismaLines: Math.max(prof.stats?.prismaLines || 0, Number(localStorage.getItem('vevoNew-prismaLines') || 0)),
+    prismaMulti: Math.max(prof.stats?.prismaMulti || 0, Number(localStorage.getItem('vevoNew-prismaMulti') || 0)),
     uniqueCards,
     globalScore: Math.max(prof.stats?.globalScore || 0, globalScore)
   };
   saveProfileStore();
   claimUnlockedTrophyRewards(prof);
-  renderProfileUI();
+  // Guardado y logros inmediatos; agrupar solo el repintado del perfil.
+  if (deferRender === true) {
+    if (!liveProfileRenderTimer) liveProfileRenderTimer = setTimeout(() => {liveProfileRenderTimer = 0; renderProfileUI();}, 150);
+  } else {
+    clearTimeout(liveProfileRenderTimer);liveProfileRenderTimer = 0;renderProfileUI();
+  }
 }
 
 function renderProfileUI() {
@@ -763,7 +751,7 @@ function renderProfileUI() {
   }
 
   if ($('#profileCardsCount')) $('#profileCardsCount').textContent = prof.stats?.uniqueCards || 0;
-  if ($('#profileSimonBest')) $('#profileSimonBest').textContent = prof.stats?.simonBest || 0;
+  if ($('#profileCoinsCount')) $('#profileCoinsCount').textContent = coins.toLocaleString('es-AR');
 
   const isSaved = localStorage.getItem('vevoProfileSaved') === '1';
   const formEl = $('#profileForm');
@@ -951,6 +939,7 @@ if ($('#cancelEditBtn')) {
   };
 }
 
+
 function renderProfileGallery() {
   const galleryGrid = $('#profileGalleryGrid');
   const galleryCount = $('#profileGalleryCount');
@@ -969,8 +958,9 @@ function renderProfileGallery() {
   galleryGrid.innerHTML = unlocked.map(c => {
     const qty = ownedCards[c.id] || 0;
     const starsText = '★'.repeat(Number(c.stars) || 3);
-    return `<div class="tcard ${c.rarity} owned">
-      <div class="tcard-meta"><span>${starsText} ${c.rarity.toUpperCase()}</span><span>x${qty}</span></div>
+    const isNew=lastNewCardIds.has(c.id);
+    return `<div class="tcard ${c.rarity} owned ${isNew?'is-new-card':''}" data-card-id="${c.id}">
+      ${isNew?'<span class="card-new-pill">NUEVO</span>':''}<div class="tcard-meta"><span>${starsText} ${c.rarity.toUpperCase()}</span><span>x${qty}</span></div>
       <div class="tcard-art">${renderCardImg(c, false)}</div>
       <h4>${c.name}</h4>
       <p class="tcard-desc">${c.desc}</p>
@@ -1258,149 +1248,7 @@ simonPads.forEach(pad => {
 });
 
 /* --- JUEGO 3: RULETA VEVO --- */
-const ROULETTE_ORDER = [
-  0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10,
-  5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26
-];
-const RED_NUMBERS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
-let rouletteColorPick = 'red';
-let rouletteAngle = 0;
-let rouletteSpinning = false;
-let rouletteWins = Number(localStorage.vevoRouletteWins || 0);
-const rouletteWinsEl = $('#rouletteWins');
-if (rouletteWinsEl) rouletteWinsEl.textContent = rouletteWins;
-
-function getRouletteColor(num) {
-  if (num === 0) return 'green';
-  return RED_NUMBERS.has(num) ? 'red' : 'black';
-}
-
-function buildRouletteWheel() {
-  const wheel = $('#rouletteWheel');
-  if (!wheel) return;
-  // El disco contiene únicamente sectores de color. El medallón queda fijo en el centro.
-  const hub = wheel.querySelector('.roulette-center');
-  if (hub) wheel.parentElement.appendChild(hub);
-  const step = 360 / ROULETTE_ORDER.length;
-  const stops = ROULETTE_ORDER.map((num, idx) => {
-    const start = (idx * step).toFixed(4);
-    const end = ((idx + 1) * step).toFixed(4);
-    const color = num === 0 ? '#159765' : (RED_NUMBERS.has(num) ? '#c52d43' : '#171923');
-    return `${color} ${start}deg ${end}deg`;
-  });
-  wheel.querySelectorAll('.roulette-pocket-number').forEach(node => node.remove());
-  wheel.style.background = `conic-gradient(${stops.join(', ')})`;
-  wheel.style.transform = `rotate(${rouletteAngle}deg)`;
-  wheel.style.transformOrigin = '50% 50%';
-  wheel.style.willChange = 'transform';
-}
-buildRouletteWheel();
-
-$$('.roulette-color-btn').forEach(btn => {
-  btn.onclick = () => {
-    $$('.roulette-color-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    rouletteColorPick = btn.dataset.rcolor;
-    sfx('tap');
-  };
-});
-
-const rouletteSpinBtn = $('#rouletteSpinBtn');
-if (rouletteSpinBtn) {
-  rouletteSpinBtn.onclick = () => {
-    if (!requireProfileToPlay()) return;
-    if (rouletteSpinning) return;
-    const betVal = Math.floor(Number($('#rouletteBetInput').value));
-    if (!Number.isFinite(betVal) || betVal < 1) {
-      sfx('bad');
-      $('#rouletteMsg').textContent = 'Ingresá una apuesta válida de al menos 1 ficha.';
-      return;
-    }
-    if (coins < betVal) {
-      sfx('bad');
-      $('#rouletteMsg').textContent = `No tenés suficientes fichas (necesitás ${betVal}).`;
-      return;
-    }
-
-    rouletteSpinning = true;
-    hideGameOver($('#room-highlow .game-stage'));
-    setCoins(coins - betVal);
-    ensureAudio();
-
-    const tickDelays = [
-      0, 68, 138, 212, 290, 374, 464, 562, 668, 782,
-      906, 1040, 1184, 1338, 1502, 1676, 1858, 2042, 2218, 2365
-    ];
-    tickDelays.forEach((delay, idx) => {
-      setTimeout(() => {
-        if (!musicOn) return;
-        ensureAudio();
-        const progress = idx / (tickDelays.length - 1);
-        const intensity = 0.55 + progress * 0.45;
-        playRouletteClack(intensity, 0);
-      }, delay);
-    });
-    setTimeout(() => { if (musicOn) { ensureAudio(); playRouletteClack(0.45, 0); } }, 2425);
-    const sliceDeg = 360 / ROULETTE_ORDER.length;
-    const slotIndex = Math.floor(Math.random() * ROULETTE_ORDER.length);
-    const outcomeNum = ROULETTE_ORDER[slotIndex];
-    const outcomeColor = getRouletteColor(outcomeNum);
-    const slotCenter = slotIndex * sliceDeg + sliceDeg / 2;
-    const targetOffset = (360 - slotCenter) % 360;
-    const currentMod = ((rouletteAngle % 360) + 360) % 360;
-    const delta = ((targetOffset - currentMod) + 360) % 360;
-    rouletteAngle += 360 * 5 + delta;
-
-    const wheel = $('#rouletteWheel');
-    if (wheel) {
-      const fromAngle = ((rouletteAngle - (360 * 5 + delta)) % 360 + 360) % 360;
-      const targetAngle = rouletteAngle;
-      wheel.getAnimations().forEach(animation => animation.cancel());
-      wheel.style.transform = `rotate(${fromAngle}deg)`;
-      // Forzar el estado inicial antes de iniciar cada giro evita saltos entre tiradas.
-      void wheel.offsetWidth;
-      const spin = wheel.animate(
-        [{ transform: `rotate(${fromAngle}deg)` }, { transform: `rotate(${targetAngle}deg)` }],
-        { duration: 2600, easing: 'cubic-bezier(0.10, 0.78, 0.16, 1)', fill: 'forwards' }
-      );
-      spin.onfinish = () => {
-        wheel.style.transform = `rotate(${targetAngle}deg)`;
-        spin.cancel();
-      };
-    }
-    $('#rouletteMsg').textContent = `Girando... Apostaste ${betVal} fichas al ${rouletteColorPick.toUpperCase()}.`;
-
-    setTimeout(() => {
-      const colorLabel = outcomeColor === 'green' ? 'VERDE' : outcomeColor === 'red' ? 'ROJO' : 'NEGRO';
-      const colorEl = $('#rouletteResultColor');
-      if (colorEl) {
-        colorEl.textContent = colorLabel;
-        colorEl.style.color = outcomeColor === 'green' ? 'var(--green)' : (outcomeColor === 'red' ? 'var(--red2)' : 'var(--text)');
-      }
-      const lastEl = $('#rouletteLast');
-      if (lastEl) lastEl.textContent = colorLabel;
-
-      const colorHit = outcomeColor === rouletteColorPick;
-      const payout = colorHit ? betVal * (outcomeColor === 'green' ? 14 : 2) : 0;
-
-      if (payout > 0) {
-        setCoins(coins + payout);
-        addScore(payout);
-        rouletteWins++;
-        localStorage.vevoRouletteWins = rouletteWins;
-        if (rouletteWinsEl) rouletteWinsEl.textContent = rouletteWins;
-        playRouletteWinChime(outcomeColor === 'green');
-        $('#rouletteMsg').textContent = `¡Salió ${colorLabel}! Ganaste +${payout} fichas.`;
-      } else {
-        playRouletteLoseThud();
-        $('#rouletteMsg').textContent = `¡Salió ${colorLabel}! Perdiste ${betVal} fichas.`;
-        // Perder una apuesta no es game over: mantenemos la mesa disponible para otra tirada.
-      }
-      rouletteSpinning = false;
-    }, 2450);
-  };
-}
-
+/* Ruleta VEVO retirada en V11. */
 /* --- JUEGO 4: SUIKA VEVO (FUSIÓN) --- */
 const suikaCanvas = $('#suikaCanvas');
 const suikaCtx = suikaCanvas ? suikaCanvas.getContext('2d') : null;
@@ -1652,54 +1500,44 @@ function suikaLoop() {
 }
 requestAnimationFrame(suikaLoop);
 
-/* --- JUEGO 5: APUESTAS --- */
-let betAmount = 10, betSpinning = false;
-$$('[data-bet]').forEach(btn => {
-  btn.onclick = () => { betAmount = Number(btn.dataset.bet); $('#betAmountDisplay').textContent = betAmount; sfx('tap'); };
-});
-
-function playCoinFlip(pick) {
-  if (!requireProfileToPlay()) return;
-  if (betSpinning) return;
-  if (coins < betAmount) { sfx('bad'); $('#betMsg').textContent = 'No tenés suficientes fichas para esa apuesta.'; return; }
-  betSpinning = true;
-  hideGameOver($('#room-bet .game-stage'));
-  setCoins(coins - betAmount);
-  const coinEl = $('#betCoin');
-  coinEl.classList.remove('flip');
-  void coinEl.offsetWidth;
-  coinEl.classList.add('flip');
-  sfx('flip');
-  $('#betMsg').textContent = 'Tirando la moneda...';
-
-  setTimeout(() => {
-    const outcome = Math.random() < 0.5 ? 'heads' : 'tails';
-    coinEl.textContent = outcome === 'heads' ? '✝' : '★';
-    if (outcome === pick) {
-      const payout = betAmount * 2;
-      setCoins(coins + payout);
-      addScore(betAmount * 2);
-      sfx('win');
-      $('#betMsg').textContent = `¡Salió ${outcome === 'heads' ? 'CARA' : 'CRUZ'}! Ganaste +${payout} fichas.`;
-    } else {
-      sfx('bad');
-      $('#betMsg').textContent = `¡GAME OVER! Salió ${outcome === 'heads' ? 'CARA' : 'CRUZ'} y perdiste ${betAmount} fichas.`;
-      showGameOver($('#room-bet .game-stage'), `Salió ${outcome === 'heads' ? 'CARA' : 'CRUZ'} · -${betAmount} fichas`, () => { betSpinning = false; });
-    }
-    betSpinning = false;
-  }, 520);
-}
-$('#betHeads').onclick = () => playCoinFlip('heads');
-$('#betTails').onclick = () => playCoinFlip('tails');
+/* Mesa de Apuestas retirada en V11. */
 
 /* --- GACHA DE CARTAS COLECCIONABLES VEVO --- */
 let lastPulledIds = new Set();
-let gachaPity = Number(localStorage.vevoGachaPity || 0);
+const NEW_CARDS_KEY='vevoUnseenCardsV1';
+const GACHA_HISTORY_KEY='vevoGachaHistoryV1';
+let gachaHistory=[];
+try{const h=JSON.parse(localStorage.getItem(GACHA_HISTORY_KEY)||'[]');if(Array.isArray(h))gachaHistory=h.slice(0,250).map(row=>{const {legendaryChance,...clean}=row||{};return clean;});}catch{}
+let gachaHistoryOpen=false;
+let lastNewCardIds = new Set();
+try{const savedNew=JSON.parse(localStorage.getItem(NEW_CARDS_KEY)||'[]');if(Array.isArray(savedNew))lastNewCardIds=new Set(savedNew.map(String));}catch{}
+let gachaPity = Math.max(0, Math.min(89, Number(localStorage.vevoGachaPity || 0) || 0));
+let gachaTotalPulls = Math.max(0, Number(localStorage.getItem('vevoGachaTotalPullsV1') || 0) || 0, gachaHistory.reduce((n,row)=>Math.max(n,Number(row.sequence)||0),gachaHistory.length));
 let gachaHideTimer = null;
 let cardsPage = 0;
 let cardsRarityFilter = 'all';
 const CARDS_PER_PAGE = 8;
 const RARITY_RANK = { common: 1, rare: 2, epic: 3, legendary: 4 };
+function legendaryChanceFor(nextPull = gachaPity + 1) {
+  // Pity estilo Genshin: 0,6% base hasta la tirada 74 (incluida).
+  // El soft pity empieza en la 75 y sube 6,25 puntos por tirada.
+  // La 90 es garantía absoluta. La tirada 50 no recibe ningún bonus.
+  if (nextPull >= 90) return 100;
+  if (nextPull >= 75) return Math.min(100, 6 + ((nextPull - 75) * 6.25));
+  return 0.6;
+}
+function renderGachaHistory() {
+  const list=$('#gachaHistoryList'),count=$('#gachaHistoryCount'),panel=$('#gachaHistoryPanel'),toggle=$('#gachaHistoryToggle');
+  if(count)count.textContent=`${gachaHistory.length} registros · ${gachaTotalPulls} totales`;
+  if(panel)panel.hidden=!gachaHistoryOpen;
+  if(toggle)toggle.setAttribute('aria-expanded',String(gachaHistoryOpen));
+  if(!list)return;
+  if(!gachaHistory.length){list.innerHTML='<p class="game-msg">Todavía no hay tiradas registradas.</p>';return;}
+  const rarityNames={common:'COMÚN',rare:'RARA',epic:'ÉPICA',legendary:'LEGENDARIA'};
+  list.innerHTML=gachaHistory.slice(0,250).map(row=>{const d=new Date(Number(row.at)||Date.now()),time=d.toLocaleString('es-AR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});return `<article class="gacha-history-row rarity-${String(row.rarity||'common').replace(/[^a-z]/g,'')}"><span class="gacha-history-time">#${Number(row.sequence)||'—'} · ${time}</span><strong>${String(row.name||'Carta').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</strong><span class="gacha-history-rarity">${rarityNames[row.rarity]||'COMÚN'}</span><small>${row.isNew?'NUEVA':'REPETIDA'} · PITY ${row.pityAfter??'-'}/90</small></article>`}).join('');
+}
+const gachaHistoryToggle=$('#gachaHistoryToggle');
+if(gachaHistoryToggle)gachaHistoryToggle.onclick=()=>{gachaHistoryOpen=!gachaHistoryOpen;renderGachaHistory();};
 
 function saveCards() {
   try {
@@ -1726,9 +1564,9 @@ function renderCards() {
     const qty = ownedCards[c.id] || 0;
     const locked = qty <= 0;
     const starsText = '★'.repeat(Number(c.stars) || 3);
-    const isRevealed = lastPulledIds.has(c.id);
-    return `<div class="tcard ${c.rarity} ${locked ? '' : 'owned'} ${isRevealed ? 'revealed' : ''}">
-      <div class="tcard-meta"><span>${starsText} ${c.rarity.toUpperCase()}</span><span>${locked ? 'LOCK' : `x${qty}`}</span></div>
+    const isRevealed = lastPulledIds.has(c.id), isNew=lastNewCardIds.has(c.id);
+    return `<div class="tcard ${c.rarity} ${locked ? '' : 'owned'} ${isRevealed ? 'revealed' : ''} ${isNew?'is-new-card':''}" data-card-id="${c.id}">
+      ${isNew?'<span class="card-new-pill">NUEVO</span>':''}<div class="tcard-meta"><span>${starsText} ${c.rarity.toUpperCase()}</span><span>${locked ? 'LOCK' : `x${qty}`}</span></div>
       <div class="tcard-art">${renderCardImg(c, locked)}</div>
       <h4>${locked ? '???' : c.name}</h4>
       <p class="tcard-desc">${locked ? 'Desbloqueala en el gacha.' : c.desc}</p>
@@ -1738,7 +1576,7 @@ function renderCards() {
   const unlockedCount = CARDS_DATA.filter(c => (ownedCards[c.id] || 0) > 0).length;
   if ($('#cardProgress')) $('#cardProgress').textContent = `${unlockedCount} / ${CARDS_DATA.length}`;
   if ($('#albumSummary')) $('#albumSummary').textContent = `${unlockedCount} / ${CARDS_DATA.length} cartas desbloqueadas`;
-  if ($('#gachaPity')) $('#gachaPity').textContent = `${gachaPity} / 10`;
+  if ($('#gachaPity')) $('#gachaPity').textContent = `${gachaPity} / 90`;
 
   const tabsEl = $('#cardsTabs');
   if (tabsEl) {
@@ -1866,37 +1704,49 @@ function renderProfileGallery() {
 }
 
 function rollGachaCard() {
-  gachaPity++;
-  let pool;
-  if (gachaPity >= 10) {
-    pool = CARDS_DATA.filter(c => c.rarity === 'epic' || c.rarity === 'legendary');
-    gachaPity = 0;
+  const pityBefore = gachaPity;
+  const legendaryChance = legendaryChanceFor(gachaPity + 1);
+  let pool, rarity;
+  if (Math.random() * 100 < legendaryChance) {
+    rarity = 'legendary';
+    pool = CARDS_DATA.filter(c => c.rarity === 'legendary');
+    gachaPity = 0; // Solo una legendaria reinicia el contador, como en el sistema de pity de Genshin.
   } else {
+    gachaPity = Math.min(89, gachaPity + 1);
     const r = Math.random();
-    if (r < 0.06) { pool = CARDS_DATA.filter(c => c.rarity === 'legendary'); gachaPity = 0; }
-    else if (r < 0.24) { pool = CARDS_DATA.filter(c => c.rarity === 'epic'); gachaPity = 0; }
-    else if (r < 0.58) pool = CARDS_DATA.filter(c => c.rarity === 'rare');
-    else pool = CARDS_DATA.filter(c => c.rarity === 'common');
+    if (r < 0.54) rarity = 'common';
+    else if (r < 0.82) rarity = 'rare';
+    else rarity = 'epic';
+    pool = CARDS_DATA.filter(c => c.rarity === rarity);
   }
   const pick = pool[Math.floor(Math.random() * pool.length)] || CARDS_DATA[0];
+  const isNew = !(ownedCards[pick.id] > 0);
   ownedCards[pick.id] = (ownedCards[pick.id] || 0) + 1;
-  return pick;
+  return { ...pick, isNew, pityBefore, pityAfter: gachaPity, legendaryChance };
 }
-
 function doGachaPull(count) {
   const cost = count === 10 ? 1600 : 160;
   if (coins < cost) { sfx('bad'); $('#cardsMsg').textContent = `Necesitás ${cost} fichas para hacer una tirada x${count}.`; return; }
   setCoins(coins - cost);
   const pulled = [];
-  for (let i = 0; i < count; i++) pulled.push(rollGachaCard());
+  for (let i = 0; i < count; i++) {
+    const card=rollGachaCard(); pulled.push(card);
+    gachaTotalPulls += 1;
+    gachaHistory.unshift({sequence:gachaTotalPulls,at:Date.now(),id:card.id,name:card.name,rarity:card.rarity,isNew:card.isNew,pityBefore:card.pityBefore,pityAfter:card.pityAfter});
+  }
+  gachaHistory=gachaHistory.slice(0,250);
+  try{localStorage.setItem(GACHA_HISTORY_KEY,JSON.stringify(gachaHistory));localStorage.setItem('vevoGachaTotalPullsV1',String(gachaTotalPulls));}catch{}
+  renderGachaHistory();
   lastPulledIds = new Set(pulled.map(c => c.id));
+  for(const c of pulled)if(c.isNew)lastNewCardIds.add(String(c.id));
+  try{localStorage.setItem(NEW_CARDS_KEY,JSON.stringify([...lastNewCardIds]));}catch{}
 
   const hasLegendary = pulled.some(c => c.rarity === 'legendary');
   const stage = $('#gachaPullStage');
   const pullTitle = $('#gachaPullTitle');
   const pullGrid = $('#gachaPullGrid');
   if (gachaHideTimer) { clearTimeout(gachaHideTimer); gachaHideTimer = null; }
-  stage.classList.remove('has-legendary', 'pulling', 'legendary-charging');
+  stage.classList.remove('has-legendary', 'pulling', 'legendary-charging', 'legendary-swipe-ready', 'legendary-impact');
   void stage.offsetWidth;
   stage.classList.add('open', 'pulling');
   pullGrid.classList.toggle('is-single', count === 1);
@@ -1914,8 +1764,8 @@ function doGachaPull(count) {
     pullGrid.innerHTML = pulled.map((c, idx) => {
       const starsText = '★'.repeat(Number(c.stars) || 3);
       const badge = c.rarity === 'legendary' ? `${starsText} LEGENDARIA` : `${starsText} ${c.rarity.toUpperCase()}`;
-      return `<div class="gacha-pull-card ${c.rarity}" style="animation-delay:${idx * (hasLegendary ? 100 : 55)}ms">
-        <div class="mono" style="font-size:9px;color:${c.rarity === 'legendary' ? 'var(--gold)' : ''}">${badge}</div>
+      return `<div class="gacha-pull-card ${c.rarity} ${c.isNew?'is-new-card':''}" style="animation-delay:${idx * (hasLegendary ? 100 : 55)}ms">
+        ${c.isNew?'<span class="card-new-pill">NUEVO</span>':''}<div class="mono" style="font-size:9px;color:${c.rarity === 'legendary' ? 'var(--gold)' : ''}">${badge}</div>
         <div class="tcard-art" style="margin-top:6px">${renderCardImg(c, false, 'gacha-eager')}</div>
         <div style="font:600 13px var(--display);margin-top:6px;text-transform:uppercase">${c.name}</div>
         <p class="tcard-desc" style="margin-top:4px;min-height:auto">${c.desc}</p>
@@ -1930,25 +1780,33 @@ function doGachaPull(count) {
       pullTitle.textContent = '⚡ ¡UNA ENERGÍA EXTRAORDINARIA…! ⚡';
       pullTitle.style.color = '#ffe6a0';
     }
-    pullGrid.innerHTML = '<div class="gacha-legendary-warning">✦ EL SOBRE ESTÁ LIBERANDO SU PODER ✦</div>';
+    pullGrid.innerHTML = '<div class="gacha-legendary-warning"><span class="legendary-sigil" aria-hidden="true">✦</span><strong>EL SOBRE ESTÁ LIBERANDO SU PODER</strong><span class="legendary-warning-sub">LA CARTA ESTÁ LISTA PARA SER REVELADA</span><div class="legendary-swipe-control"><label for="legendarySwipeRange">DESLIZÁ PARA REVELAR</label><input id="legendarySwipeRange" type="range" min="0" max="100" value="0" step="1" aria-label="Deslizá hacia la derecha para revelar la carta legendaria"><span>ARRASTRÁ →</span></div></div>';
+    stage.classList.add('legendary-swipe-ready');
     playTone(196, 0.42, 'sawtooth', 0.035, 0);
     playTone(293.66, 0.48, 'triangle', 0.04, 0.28);
     playTone(440, 0.55, 'sine', 0.045, 0.58);
-    gachaHideTimer = setTimeout(() => {
-      revealCards();
-      playTone(587.33, 0.22, 'triangle', 0.04, 0);
-      playTone(880.00, 0.26, 'sine', 0.04, 0.12);
-      playTone(1174.66, 0.45, 'sine', 0.045, 0.25);
-      gachaHideTimer = null;
-    }, 1350);
+    const range=$('#legendarySwipeRange');
+    let legendaryRevealed=false;
+    const triggerReveal=()=>{
+      if(legendaryRevealed||Number(range?.value||0)<96)return;
+      legendaryRevealed=true;range.disabled=true;
+      stage.classList.remove('legendary-charging','legendary-swipe-ready');stage.classList.add('legendary-impact');
+      revealCards();playTone(587.33,.22,'triangle',.04,0);playTone(880,.26,'sine',.04,.12);playTone(1174.66,.45,'sine',.045,.25);
+      setTimeout(()=>stage.classList.remove('legendary-impact'),380);
+    };
+    range?.addEventListener('input',triggerReveal,{passive:true});
+    range?.focus({preventScroll:true});
+    gachaHideTimer=null;
   } else {
     revealCards();
     sfx(best.rarity === 'epic' ? 'win' : 'coin');
   }
 
-  $('#cardsMsg').textContent = count === 10
-    ? `¡Multi x10 completada! Mejor carta: ${best.name} (${best.rarity.toUpperCase()}). Cerrá el panel cuando quieras.`
-    : `¡Tirada x1! Te salió ${best.name} (${best.rarity.toUpperCase()}). Cerrá el panel cuando quieras.`;
+  $('#cardsMsg').textContent = hasLegendary
+    ? `¡El sobre contiene una carta legendaria! Deslizá manualmente para revelar el resultado.`
+    : count === 10
+      ? `¡Multi x10 completada! Mejor carta: ${best.name} (${best.rarity.toUpperCase()}). Cerrá el panel cuando quieras.`
+      : `¡Tirada x1! Te salió ${best.name} (${best.rarity.toUpperCase()}). Cerrá el panel cuando quieras.`;
   saveCards();
   window.dispatchEvent(new CustomEvent('thez:gacha-pull', { detail: { count } }));
 }
@@ -1959,7 +1817,7 @@ function closePullStage() {
     clearTimeout(gachaHideTimer);
     gachaHideTimer = null;
   }
-  if (stage) stage.classList.remove('open', 'has-legendary', 'legendary-charging', 'pulling');
+  if (stage) stage.classList.remove('open', 'has-legendary', 'legendary-charging', 'legendary-swipe-ready', 'legendary-impact', 'pulling');
   if (pullGrid) { pullGrid.innerHTML = ''; pullGrid.classList.remove('is-single'); }
   lastPulledIds = new Set();
   sfx('tap');
@@ -1977,6 +1835,16 @@ $$('#cardRarityFilters [data-rarity]').forEach(btn => {
     renderCards();
   };
 });
+
+function markCardSeen(id){
+  if(!lastNewCardIds.delete(String(id)))return;
+  try{localStorage.setItem(NEW_CARDS_KEY,JSON.stringify([...lastNewCardIds]));}catch{}
+  renderCards();renderProfileGallery();
+}
+$('#cardsGrid')?.addEventListener('click',e=>{const card=e.target.closest('[data-card-id]');if(card)markCardSeen(card.dataset.cardId);});
+$('#profileGalleryGrid')?.addEventListener('click',e=>{const card=e.target.closest('[data-card-id]');if(card)markCardSeen(card.dataset.cardId);});
+
+renderGachaHistory();
 $('#pullOneBtn').onclick = () => doGachaPull(1);
 $('#pullTenBtn').onclick = () => doGachaPull(10);
 $('#sellDupesBtn').onclick = () => {
@@ -2005,19 +1873,39 @@ renderCards();
 const EXCHANGE_COINS_COST = 5000;
 const EXCHANGE_THEZOS_GAIN = 100;
 
+const SHOP_TEMP_BADGES_KEY='vevoTemporaryShopBadgesV1';
+function readShopPlaques(){
+  let list=[];try{list=JSON.parse(localStorage.getItem(SHOP_TEMP_BADGES_KEY)||'[]');}catch{}
+  if(!Array.isArray(list))list=[];
+  const now=Date.now(),active=list.filter(x=>Number(x.expiresAt)>now);
+  if(active.length!==list.length){try{localStorage.setItem(SHOP_TEMP_BADGES_KEY,JSON.stringify(active));}catch{}}
+  return active;
+}
+function migrateLegacyShopPlaques(){
+  let inventory=[];try{inventory=JSON.parse(localStorage.getItem('thezInventory')||'[]');}catch{}
+  if(!Array.isArray(inventory))return;
+  const legacy=inventory.filter(x=>x?.source==='thezos-shop'&&x.kind==='badge');
+  if(!legacy.length)return;
+  const active=readShopPlaques();
+  legacy.forEach((item,index)=>{const shopItemId=item.shopItemId||`legacy-${String(item.id||index).replace(/[^a-z0-9_-]/gi,'')}`;const existing=active.find(x=>x.shopItemId===shopItemId);const row={id:item.id,name:item.name,rarity:item.rarity||'rare',icon:item.icon||'✦',shopItemId,expiresAt:Number(item.expiresAt)||Date.now()+86400000};if(existing)Object.assign(existing,row);else active.push(row);});
+  localStorage.setItem(SHOP_TEMP_BADGES_KEY,JSON.stringify(active));
+  localStorage.setItem('thezInventory',JSON.stringify(inventory.filter(x=>x?.source!=='thezos-shop')));
+}
+function addShopPlaque(item){
+  const active=readShopPlaques(),expiresAt=Date.now()+86400000,rarity=item.price>=1200?'legendary':item.price>=500?'epic':item.price>=250?'rare':'common';
+  let plaque=active.find(x=>x.shopItemId===item.id);
+  if(plaque){plaque.expiresAt=expiresAt;plaque.rarity=rarity;plaque.name=item.profileBadge;plaque.icon=item.ico;}
+  else active.push({id:`shop-plaque-${item.id}`,shopItemId:item.id,name:item.profileBadge,rarity,icon:item.ico,expiresAt});
+  localStorage.setItem(SHOP_TEMP_BADGES_KEY,JSON.stringify(active));
+  window.dispatchEvent(new CustomEvent('thez:shop-plaque-updated'));
+}
 function renderProfileShopBadges() {
-  const container = $('#profileShopBadges');
-  if (!container) return;
-  const redeemedIds = new Set(shopHistory.map(h => h.id || (VEVO_SHOP_ITEMS.find(it => it.name === h.name)?.id)).filter(Boolean));
-  const unlocked = VEVO_SHOP_ITEMS.filter(it => redeemedIds.has(it.id));
-  if (!unlocked.length) {
-    container.innerHTML = '';
-    return;
-  }
-  container.innerHTML = unlocked.map(it => {
-    const tierClass = it.price > 1000 ? 'legendary' : (it.price >= 500 ? 'epic' : (it.price >= 250 ? 'rare' : 'common'));
-    return `<span class="shop-badge-chip ${tierClass}" title="Insignia obtenida al canjear: ${it.name}">${it.ico} ${it.profileBadge}</span>`;
-  }).join('');
+  migrateLegacyShopPlaques();
+  if (typeof window.vevoApplyCosmetics === 'function') window.vevoApplyCosmetics();
+  const shelf=$('#profileBannerShopBadges');if(!shelf)return;
+  const plaques=readShopPlaques();
+  shelf.innerHTML=plaques.map(x=>`<span class="profile-banner-badge shop-temporary-badge rarity-${String(x.rarity||'common').replace(/[^a-z]/g,'')}" title="${String(x.name||'Placa temporal').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))} · ${Math.max(1,Math.ceil((Number(x.expiresAt)-Date.now())/3600000))} h restantes"><span class="shop-badge-symbol">${x.icon||'✦'}</span></span>`).join('');
+  shelf.hidden=!plaques.length;
 }
 
 function saveThezosState() {
@@ -2060,19 +1948,25 @@ function renderVevoShop() {
           return;
         }
         thezos -= item.price;
+        if(item.id!=='saludo_directo'&&item.id!=='cofre_cartas'&&item.profileBadge){
+          // Placa automática temporal: se renderiza en el banner, no entra al inventario ni puede quitarse.
+          addShopPlaque(item);
+        }
         if (item.id === 'cofre_cartas') {
           setCoins(coins + 1600);
         }
         const dateLabel = new Date().toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-        shopHistory.unshift({ id: item.id, name: item.name, price: item.price, ico: item.ico, date: dateLabel });
+        shopHistory.unshift({ id: item.id, name: item.name, price: item.price, ico: item.ico, date: dateLabel, expiresAt: Date.now()+86400000 });
         if (shopHistory.length > 20) shopHistory = shopHistory.slice(0, 20);
         saveThezosState();
         sfx('win');
         showToast(`✨ Canjeaste: ${item.name}`);
         if ($('#shopMsg')) {
-          $('#shopMsg').textContent = item.id === 'cofre_cartas'
-            ? `¡Canjeaste "${item.name}"! Se sumaron +1600 fichas y desbloqueaste la insignia "${item.profileBadge}".`
-            : `¡Canjeaste "${item.name}" por ${item.price} THEZOS! Desbloqueaste la insignia "${item.profileBadge}" en tu perfil.`;
+          $('#shopMsg').textContent = item.id === 'saludo_directo'
+            ? `Canje confirmado. Coordiná con Thez tu elección del próximo título.`
+            : item.id === 'cofre_cartas'
+              ? `¡Canjeaste "${item.name}"! Se sumaron +1600 fichas para tus tiradas.`
+              : `¡Canjeaste "${item.name}" por ${item.price} THEZOS! La recompensa quedó registrada en tu historial.`;
         }
         renderVevoShop();
         renderProfileShopBadges();
@@ -2085,7 +1979,7 @@ function renderVevoShop() {
       histEl.textContent = 'Todavía no canjeaste premios en la tienda.';
     } else {
       histEl.innerHTML = shopHistory.map(h =>
-        `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line)"><span>${h.ico} ${h.name}</span><span style="color:var(--muted)">-${h.price} THEZOS · ${h.date}</span></div>`
+        `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line)"><span>${h.ico} ${h.name}</span><span style="color:var(--muted)">-${h.price} THEZOS · ${h.date} · ${Number(h.expiresAt)>Date.now()?'VIGENTE':'EXPIRADO'}</span></div>`
       ).join('');
     }
   }
@@ -2108,8 +2002,12 @@ if (exchangeThezosBtn) {
     renderVevoShop();
   };
 }
+window.vevoSetThezos = value => { thezos=Math.max(0,Math.floor(Number(value)||0));saveThezosState();renderVevoShop(); };
+window.addEventListener('thez:inventory-updated',renderProfileShopBadges);
+window.addEventListener('thez:shop-plaque-updated',renderProfileShopBadges);
 renderVevoShop();
 renderProfileShopBadges();
+window.setInterval(renderProfileShopBadges,60000);
 
 window.addEventListener('thez:trophies-updated', () => { if (typeof renderProfileUI === 'function') renderProfileUI(); });
 

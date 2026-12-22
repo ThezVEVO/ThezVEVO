@@ -2,7 +2,7 @@
 (()=>{'use strict';
  const $=s=>document.querySelector(s), paused=new Set();
  let currentTab=$('.arcade-tab.active')?.dataset.tab||'catch';
- const ids=['catch','simon','highlow','suika','bet','invaders','breakout'];
+ const ids=['catch','simon','suika','invaders','breakout','orbit','prisma','abyss'];
  window.__thezArcadePaused=id=>paused.has(id);
  function active(){return $('.arcade-tab.active')?.dataset.tab||'catch'}
  function paint(){ids.forEach(id=>{const room=$('#room-'+id);if(!room)return;const b=room.querySelector('.arcade-pause-btn');if(!b)return;const isPaused=paused.has(id);room.classList.toggle('arcade-is-paused',isPaused);b.textContent=isPaused?'▶ REANUDAR':'Ⅱ PAUSAR';b.setAttribute('aria-pressed',String(isPaused));b.classList.toggle('is-paused',isPaused);const status=room.querySelector('.arcade-pause-status');if(status){status.textContent=isPaused?'PARTIDA EN PAUSA':'PARTIDA ACTIVA';status.hidden=!isPaused;}})}

@@ -1,0 +1,86 @@
+/* THEZVEVO · retoque visual responsivo y ligero */
+:root{--vevo-focus:rgba(225,59,80,.34);--vevo-metal:linear-gradient(135deg,#f1f3f7 0%,#8c929d 18%,#343943 35%,#d6dbe4 50%,#555b66 68%,#f4f5f7 84%,#747b87 100%)}
+html[data-theme="dark"] .navright .ui-svg-icon{filter:brightness(0) invert(1);}
+html[data-theme="dark"] .navright .icon-btn.on .ui-svg-icon{filter:brightness(0) saturate(100%) invert(34%) sepia(64%) saturate(1670%) hue-rotate(316deg) brightness(95%) contrast(92%);}
+html[data-theme="light"] .navright .ui-svg-icon{filter:brightness(0) saturate(100%) opacity(.78);}
+html[data-theme="light"] .navright .icon-btn.on .ui-svg-icon{filter:brightness(0) saturate(100%) invert(18%) sepia(78%) saturate(2500%) hue-rotate(330deg) brightness(88%) contrast(94%);}
+#volumePanelToggle{color:var(--text);font-size:14px}
+#volumePanelToggle:hover{color:var(--red2)}
+.icon-btn{min-height:38px;align-items:center;justify-content:center}
+.icon-btn .ui-svg-icon{width:17px;height:17px}
+header .navright .icon-btn{backdrop-filter:blur(12px);}
+
+/* Perfil con una silueta más cuidada */
+.profile-shell{position:relative;border-radius:18px;border-color:color-mix(in srgb,var(--line) 72%,var(--red2));background:linear-gradient(145deg,color-mix(in srgb,var(--panel2) 92%,var(--red) 8%),var(--panel2));}
+.profile-shell::before{content:"";position:absolute;inset:8px;border:1px solid color-mix(in srgb,var(--gold) 17%,transparent);border-radius:12px;pointer-events:none;z-index:1;}
+.profile-banner{isolation:isolate;background-color:var(--panel2);}
+.profile-banner::before{content:"";position:absolute;inset:0;z-index:0;opacity:.5;background:repeating-linear-gradient(135deg,transparent 0 22px,rgba(255,255,255,.045) 23px 24px),radial-gradient(ellipse at 12% 35%,rgba(225,59,80,.28),transparent 42%),radial-gradient(ellipse at 85% 12%,rgba(88,201,150,.12),transparent 38%);}
+.profile-banner::after{z-index:0;}
+.profile-body{z-index:2;}
+.profile-avatar{position:relative;isolation:isolate;border:4px solid color-mix(in srgb,var(--red2) 72%,#e4d9da);box-shadow:0 10px 28px rgba(0,0,0,.32),0 0 0 5px rgba(0,0,0,.22);}
+.profile-avatar img{position:relative;z-index:1;}
+.profile-avatar.cosmetic-frame-common,.profile-avatar.cosmetic-frame-rare,.profile-avatar.cosmetic-frame-epic,.profile-avatar.cosmetic-frame-legendary{outline:none;}
+.profile-avatar.cosmetic-frame-common::before,.profile-avatar.cosmetic-frame-rare::before,.profile-avatar.cosmetic-frame-epic::before,.profile-avatar.cosmetic-frame-legendary::before{content:"";position:absolute;inset:-8px;border-radius:inherit;z-index:0;pointer-events:none;background:var(--vevo-metal);padding:4px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;}
+.profile-avatar.cosmetic-frame-common{box-shadow:0 0 0 2px #9da4af,0 9px 24px rgba(0,0,0,.32)}
+.profile-avatar.cosmetic-frame-rare{box-shadow:0 0 0 2px #39a7ff,0 0 18px rgba(57,167,255,.3)}
+.profile-avatar.cosmetic-frame-epic{box-shadow:0 0 0 2px #ad67ff,0 0 22px rgba(173,103,255,.32)}
+.profile-avatar.cosmetic-frame-legendary{box-shadow:0 0 0 2px #f5bd4d,0 0 27px rgba(245,189,77,.4)}
+.profile-avatar[data-frame-style="galaxy"]::before{background:conic-gradient(#9e67ed,#44b8e8,#f0c6ff,#9e67ed)}
+.profile-avatar[data-frame-style="neon"]::before{background:conic-gradient(#6debd2,#398cff,#b56bff,#6debd2)}
+.profile-avatar[data-frame-style="signal"]::before{background:conic-gradient(#f5bd4d,#fff0bb,#e13b50,#f5bd4d)}
+.profile-meta{min-width:0;}
+#profileDisplayName{letter-spacing:.025em;text-shadow:0 2px 14px rgba(0,0,0,.18);}
+.profile-panel{border-radius:14px;box-shadow:0 8px 26px rgba(0,0,0,.08);}
+.profile-badges-row{gap:9px;align-items:center;}
+.profile-earned-insignia{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:5px 9px;border-radius:10px;border:1px solid color-mix(in srgb,var(--line) 70%,var(--gold));background:linear-gradient(145deg,rgba(255,255,255,.065),rgba(0,0,0,.1));color:var(--text);font:700 9px var(--mono);letter-spacing:.035em;text-transform:uppercase;box-shadow:0 4px 12px rgba(0,0,0,.12);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;}
+.profile-earned-insignia img{width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.28));}
+.profile-earned-insignia:hover{transform:translateY(-2px);border-color:var(--gold);box-shadow:0 7px 17px rgba(0,0,0,.18);}
+.profile-earned-insignia.rarity-rare{border-color:rgba(57,167,255,.55)}.profile-earned-insignia.rarity-epic{border-color:rgba(173,103,255,.62)}.profile-earned-insignia.rarity-legendary{border-color:rgba(245,189,77,.72)}
+.profile-equipped-badge{display:inline-flex;align-items:center;gap:8px;width:max-content;max-width:100%;border-radius:9px;padding:5px 10px;background:linear-gradient(135deg,rgba(255,255,255,.08),rgba(0,0,0,.12));}
+.equipped-badge-art{width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3));}
+.profile-decoration{filter:drop-shadow(0 0 5px var(--gold));transform:rotate(-8deg);}
+.equipped-titles .beta-equipped-title{padding:5px 10px;border-radius:6px;}
+
+/* Insignias del pase e inventario */
+.pass-insignias{margin:18px 0 20px;padding:16px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(140deg,color-mix(in srgb,var(--panel2) 94%,var(--red) 6%),var(--panel));}
+.pass-insignias-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;}
+.pass-insignias-heading h4{font:700 20px var(--display);margin:3px 0 2px;text-transform:uppercase;}
+.pass-insignias-heading p{font-size:11px;color:var(--muted);margin:0;}
+.pass-insignias-heading>b{color:var(--gold);font:700 13px var(--mono);white-space:nowrap;}
+.pass-insignia-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;}
+.pass-insignia{display:flex;min-width:0;align-items:center;flex-direction:column;justify-content:center;gap:5px;padding:10px 7px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.025);text-align:center;transition:transform .18s ease,border-color .18s ease,background .18s ease;}
+.pass-insignia img{width:clamp(42px,5vw,62px);height:clamp(42px,5vw,62px);object-fit:contain;filter:drop-shadow(0 2px 5px rgba(0,0,0,.28));}
+.pass-insignia span{font-size:9px;font-weight:800;line-height:1.3;text-transform:uppercase;}
+.pass-insignia small{font:8px var(--mono);color:var(--muted);}
+.pass-insignia.locked{opacity:.45;filter:grayscale(.9);}
+.pass-insignia.unlocked{border-color:color-mix(in srgb,var(--gold) 58%,var(--line));background:linear-gradient(150deg,rgba(245,189,77,.08),transparent);}
+.pass-insignia.unlocked:hover{transform:translateY(-3px);}
+.inventory-badge-art{width:56px;height:56px;object-fit:contain;}
+.inventory-item .inventory-preview:has(.inventory-badge-art){border:0;background:transparent;}
+
+/* Superficies: respuesta breve y sin animaciones pesadas */
+.btn,.arcade-tab,.missions-hub-tab,.icon-btn,.inventory-item,.trophy-card,.mission-item,.pass-reward,.social-card{transition:transform .18s ease,border-color .18s ease,background-color .18s ease,box-shadow .18s ease;}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.btn:hover,.social-card:hover,.inventory-item:hover,.trophy-card:hover{transform:translateY(-2px)}.mission-item:hover{border-color:color-mix(in srgb,var(--red2) 38%,var(--line));}}
+section .section-head h2{text-wrap:balance;}
+.profile-shell,.profile-panel,.pass-insignias{content-visibility:auto;contain-intrinsic-size:auto 360px;}
+
+/* Developer mode: oculto hasta validar el PIN local */
+.vevo-dev-dock[hidden]{display:none!important;}
+.vevo-dev-dock{position:fixed;z-index:150;right:16px;bottom:16px;width:min(420px,calc(100vw - 24px));max-height:min(78dvh,680px);overflow:auto;padding:14px;border:1px solid rgba(88,201,150,.55);border-radius:15px;background:color-mix(in srgb,var(--panel) 94%,#06130f);box-shadow:0 18px 65px rgba(0,0,0,.48);backdrop-filter:blur(18px);color:var(--text);font-family:var(--body);}
+.vevo-dev-dock.is-open{animation:vevoDevIn .18s ease-out both;}
+@keyframes vevoDevIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.vevo-dev-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;}
+.vevo-dev-top>div{display:grid;grid-template-columns:9px auto;column-gap:8px;align-items:center;}
+.vevo-dev-top strong{font:700 15px var(--display);letter-spacing:.08em;}
+.vevo-dev-top small{grid-column:2;font:8px var(--mono);color:var(--muted);letter-spacing:.12em;}
+.vevo-dev-top button{width:30px;height:30px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);font-size:20px;line-height:1;}
+.vevo-dev-led{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);}
+.vevo-dev-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
+.vevo-dev-grid button{min-height:40px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text);font-size:11px;font-weight:700;cursor:pointer;}
+.vevo-dev-grid button:hover{border-color:var(--green);background:color-mix(in srgb,var(--panel2) 78%,var(--green));}
+.vevo-dev-dock>p{margin:11px 0 0;color:var(--muted);font-size:10px;line-height:1.5;}
+@media(max-width:560px){.profile-banner{height:150px}.profile-body{padding-inline:14px}.profile-top{gap:10px}.profile-identity{gap:12px}.profile-avatar{width:92px;height:92px}.profile-meta{padding-top:56px}.pass-insignia-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.profile-earned-insignia{font-size:8px}.vevo-dev-dock{right:8px;bottom:8px;width:calc(100vw - 16px);max-height:74dvh}}
+@media(max-width:360px){.pass-insignia-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-earned-insignia span{max-width:90px;overflow-wrap:anywhere}}
+@media(prefers-reduced-motion:reduce){.vevo-dev-dock.is-open{animation:none}.profile-earned-insignia,.pass-insignia,.btn,.arcade-tab,.missions-hub-tab,.icon-btn,.inventory-item,.trophy-card,.mission-item,.pass-reward,.social-card{transition:none!important}}
+.profile-avatar{overflow:visible;}
+.profile-avatar>img{border-radius:inherit;overflow:hidden;}

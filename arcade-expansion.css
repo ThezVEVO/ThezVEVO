@@ -1,0 +1,54 @@
+/* Three original VEVO arcade games. Layout uses the existing site tokens. */
+#arcade .vevo-new-layout{grid-template-columns:minmax(0,1.35fr) minmax(255px,.8fr);align-items:start;gap:clamp(12px,2vw,24px)}
+.vevo-new-stage{min-width:0;background:#080b15;border:1px solid var(--line);border-radius:13px;padding:10px;box-shadow:inset 0 1px 0 #ffffff0d}
+#arcade .vevo-new-stage canvas{display:block;width:100%;height:auto;max-width:620px;max-height:none;aspect-ratio:auto;margin:0 auto;border:0;background:#080b15;border-radius:8px;touch-action:none}
+#arcade #prismaCanvas{max-width:480px}
+.vevo-game-controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;margin-top:9px}
+#arcade .vevo-game-controls .btn{flex:1 1 44px;min-height:44px;margin:0;padding:8px 10px;font-size:12px;touch-action:none;user-select:none;color:#fff;background:#181e30;border:1px solid #36415b}
+#arcade .vevo-game-controls .btn:hover{background:#283650}
+#arcade .vevo-game-controls .btn:disabled{opacity:.35;cursor:not-allowed}
+#arcade .vevo-new-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.vevo-new-stats strong{font-variant-numeric:tabular-nums}
+.vevo-game-actions{display:grid;gap:7px}
+#arcade .vevo-game-actions .btn{width:100%;margin:0}
+.vevo-game-actions .btn:disabled,.vevo-upgrade:disabled{opacity:.45;cursor:not-allowed}
+.vevo-game-help{display:block;color:var(--muted);font-size:11px;line-height:1.65;margin-top:12px}
+.vevo-upgrade-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+#arcade .vevo-upgrade{display:grid;gap:4px;justify-items:start;padding:12px 9px;margin:0;white-space:normal;background:var(--panel2);border:1px solid var(--line);text-align:left;min-width:0}
+.vevo-upgrade span{font:10px var(--mono);color:var(--muted)}
+.vevo-upgrade strong{font:600 19px var(--display);color:var(--text)}
+.vevo-upgrade small{font:10px var(--mono);color:var(--gold)}
+.vevo-progress{height:7px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 12px}
+.vevo-progress i{display:block;background:linear-gradient(90deg,#4ac8b6,#ecd080);height:100%;width:0%;border-radius:12px;transition:width .2s}
+#arcade .vevo-new-room.arcade-is-paused .vevo-new-stage{filter:saturate(.55);opacity:.82}
+#arcade .vevo-new-room.arcade-is-paused .vevo-game-controls{opacity:.55}
+@media(max-width:860px){#arcade .vevo-new-layout{grid-template-columns:minmax(0,1fr)!important}.vevo-new-stage{padding:6px}}
+@media(max-width:560px){#arcade .vevo-new-room{padding:9px 6px}.vevo-new-stage{padding:5px}.vevo-game-controls{gap:5px}#arcade .vevo-game-controls .btn{padding:8px 5px;font-size:11px}}
+
+/* Órbita: aim, launch, and time-pulse controls. */
+#arcade #orbitCanvas{cursor:crosshair}
+#arcade .vevo-orbit-controls .btn{font-size:15px;flex:1 1 44px}
+#arcade .vevo-orbit-controls [data-vevo-control="orbit-pulse"]{font-size:11px;flex:2 1 92px}
+#arcade .vevo-orbit-controls [data-vevo-control="orbit-launch"]{font-size:12px;flex:2 1 112px;background:#2d514e;border-color:#68e0ce;color:#effff9}
+#arcade .vevo-orbit-controls [data-vevo-control="orbit-launch"]:not(:disabled):hover{background:#3c6862}
+#arcade .vevo-orbit-controls .btn:active{background:#2d514e;border-color:#68e0ce}
+@media(max-width:420px){#arcade .vevo-orbit-controls [data-vevo-control="orbit-pulse"]{flex-basis:100%}}
+
+/* Ganancias en vivo: contador compartido y feedback de la última acción. */
+.vevo-live-reward {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  padding:11px 13px;
+  margin:10px 0;
+  border:1px solid rgba(88,201,150,.32);
+  border-radius:10px;
+  background:rgba(88,201,150,.075);
+}
+.vevo-live-reward > div {min-width:0;display:grid;gap:4px}
+.vevo-live-reward .mono {font-size:10px;letter-spacing:.055em;color:var(--green,#58c996)}
+.vevo-live-reward small {font-size:12px;line-height:1.35;color:var(--muted,#a4abc1);overflow-wrap:anywhere}
+.vevo-live-reward strong {font-size:24px;color:var(--green,#58c996);font-variant-numeric:tabular-nums;flex-shrink:0;line-height:1}
+.arcade-score-wallet {border-color:rgba(127,157,231,.35)}
+.arcade-score-wallet strong {font-variant-numeric:tabular-nums}

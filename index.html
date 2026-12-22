@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0a090b">
+<meta name="theme-color" content="#e9e4df">
 <meta name="description" content="El rincón oficial de ThezVEVO: directos, arcade, cartas coleccionables y V-Pet Ottsel.">
 <title>THEZVEVO</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,6 +11,10 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="expansion-beta.css">
+<link rel="stylesheet" href="arcade-expansion.css?v=4">
+<link rel="stylesheet" href="vevo-visual-refresh.css?v=9">
+<link rel="stylesheet" href="profile-v7.css?v=18">
+<link rel="stylesheet" href="vevo-v9-polish.css?v=15">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 
 
@@ -143,7 +147,7 @@
       </div>
 
       <div class="profile-shell">
-        <div class="profile-banner" id="profileBanner"></div>
+        <div class="profile-banner" id="profileBanner"><div class="profile-banner-badges" id="profileBannerBadges" aria-label="Insignias equipadas"></div><div class="profile-banner-shop-badges" id="profileBannerShopBadges" aria-label="Placas temporales de la tienda" hidden></div></div>
         <div class="profile-body">
           <div class="profile-top">
             <div class="profile-identity">
@@ -152,22 +156,22 @@
                 <div class="mono" id="profileStatusBadge">PERFIL ÚNICO LOCAL</div>
                 <h3 style="font:700 30px var(--display);text-transform:uppercase;margin:2px 0 4px" id="profileDisplayName">Invitado VEVO</h3>
                 <p style="margin:0;font-size:13px;color:var(--muted);max-width:520px" id="profileDisplayBio">Sin descripción todavía. ¡Editá tu perfil abajo!</p>
-                <div class="profile-badges-row" id="profileShopBadges"></div>
+                <div class="profile-cosmetics-display" id="profileCosmeticsDisplay" aria-label="Cosméticos equipados"></div>
               </div>
             </div>
             <div class="profile-favorite-showcase" id="profileFavoriteShowcase" style="display:none">
               <div class="profile-favorite-thumb" id="profileFavoriteThumb"></div>
-              <div style="min-width:0">
+              <div class="profile-favorite-copy" style="min-width:0">
                 <div class="mono" style="color:var(--gold);font-size:9px">★ CARTA FAVORITA</div>
                 <div style="font:600 16px var(--display);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="profileFavoriteName">-</div>
                 <div class="mono" style="font-size:9px" id="profileFavoriteRarity">-</div>
               </div>
             </div>
-            <div class="actions" style="margin-top:0">
-              <button class="btn" type="button" id="profileTabGalleryBtn">Galería de cartas</button>
-              <button class="btn" type="button" id="profileInventoryBtn">Inventario VEVO</button>
-              <button class="btn" type="button" id="editProfileBtn" style="display:none">Editar perfil</button>
-            </div>
+          </div>
+          <div class="actions profile-actions" style="margin-top:0">
+            <button class="btn" type="button" id="profileTabGalleryBtn">Galería de cartas</button>
+            <button class="btn" type="button" id="profileInventoryBtn">Inventario VEVO</button>
+            <button class="btn" type="button" id="editProfileBtn" style="display:none">Editar perfil</button>
           </div>
 
           <div class="profile-panel" id="profileGalleryPanel" style="display:none;margin-bottom:20px">
@@ -250,12 +254,12 @@
             <div class="profile-panel" id="trophiesPanel">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
                 <div class="mono">TROFEOS Y LOGROS</div>
-                <span class="mono" style="color:var(--gold)" id="trophyCounter">0 / 42</span>
+                <span class="mono" style="color:var(--gold)" id="trophyCounter">0 / 50</span>
               </div>
               <div class="stat-row" style="grid-template-columns:repeat(3,1fr);margin-bottom:12px">
                 <div class="stat-box"><span class="mono">SCORE</span><strong id="globalScore">0</strong></div>
                 <div class="stat-box"><span class="mono">CARTAS</span><strong id="profileCardsCount">0</strong></div>
-                <div class="stat-box"><span class="mono">SIMÓN</span><strong id="profileSimonBest">0</strong></div>
+                <div class="stat-box"><span class="mono">FICHAS</span><strong id="profileCoinsCount">0</strong></div>
               </div>
               <div class="trophies-grid" id="trophiesGrid"></div>
               <nav class="cards-tabs" id="trophiesTabs" aria-label="Paginación de trofeos y logros"></nav>
@@ -352,7 +356,7 @@
           <div class="mono">02 / VEVO'S ARCADE</div>
           <h2>Jugá y sumá <span class="red">fichas.</span></h2>
         </div>
-        <p>Elegí tu minijuego favorito. Todas las fichas que ganás se comparten con el Álbum de Cartas, la Tienda del Ottsel y la Mesa de Apuestas.</p>
+        <p>Elegí tu minijuego favorito. Todas las fichas que ganás se comparten con el Álbum de Cartas y la Tienda del Ottsel.</p>
       </div>
 
       <div class="arcade-shell">
@@ -367,11 +371,12 @@
           <div class="arcade-tabs">
             <button class="arcade-tab active" data-tab="catch">01 · Atrapá el Mate</button>
             <button class="arcade-tab" data-tab="simon">02 · Simón VEVO</button>
-            <button class="arcade-tab" data-tab="highlow">03 · Ruleta VEVO</button>
-            <button class="arcade-tab" data-tab="suika">04 · Suika VEVO</button>
-            <button class="arcade-tab" data-tab="bet">05 · Apuestas</button>
-            <button class="arcade-tab" data-tab="invaders">06 · Space Invaders</button>
-            <button class="arcade-tab" data-tab="breakout">07 · Rompé Bloques</button>
+            <button class="arcade-tab" data-tab="suika">03 · Suika VEVO</button>
+            <button class="arcade-tab" data-tab="invaders">04 · Space Invaders</button>
+            <button class="arcade-tab" data-tab="breakout">05 · Rompé Bloques</button>
+            <button class="arcade-tab" data-tab="orbit">06 · Órbita VEVO</button>
+            <button class="arcade-tab" data-tab="prisma">07 · TETRIS</button>
+            <button class="arcade-tab" data-tab="abyss">08 · Caída Abisal</button>
           </div>
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
             <button class="arcade-battlepass-btn" id="openMissionsHubArcade" type="button" aria-haspopup="dialog" aria-controls="missionsHub">✦ PASE VEVO</button>
@@ -426,47 +431,7 @@
             </div>
           </div>
         </div>
-        <!-- 3. RULETA VEVO -->
-        <div class="game-room" id="room-highlow">
-          <div class="game-layout">
-            <div class="game-stage">
-              <div class="roulette-box">
-                <div class="mono">RULETA VEVO · ROJO / NEGRO / VERDE</div>
-                <div class="roulette-wheel-wrap">
-                  <div class="roulette-pointer"></div>
-                  <div class="roulette-wheel" id="rouletteWheel">
-                    <div class="roulette-center" aria-hidden="true">
-                      <strong>VEVO</strong>
-                      <span class="mono" id="rouletteResultColor" style="font-size:9px">LISTA</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="roulette-controls">
-                  <button class="btn roulette-color-btn active" data-rcolor="red" type="button" style="background:#b8293d;border-color:#e13b50;color:#fff">ROJO (x2)</button>
-                  <button class="btn roulette-color-btn" data-rcolor="black" type="button" style="background:#1c1922;border-color:#5a5366;color:#fff">NEGRO (x2)</button>
-                  <button class="btn roulette-color-btn" data-rcolor="green" type="button" style="background:#1e8f61;border-color:#58c996;color:#fff">VERDE (x14)</button>
-                </div>
-                <div class="roulette-controls">
-                  <label class="mono" for="rouletteBetInput">APUESTA:</label>
-                  <input class="roulette-bet-input" id="rouletteBetInput" type="number" min="1" step="1" value="15">
-                </div>
-                <button class="btn primary" id="rouletteSpinBtn" type="button">GIRAR RULETA</button>
-              </div>
-            </div>
-            <div class="game-info">
-              <div class="mono">CASINO · COLOR</div>
-              <h3>Ruleta VEVO</h3>
-              <p>Elegí cuánto apostar y un color. Acertar <strong>Rojo</strong> o <strong>Negro</strong> paga <strong>x2</strong>, y acertar <strong>Verde (0)</strong> paga <strong>x14</strong>.</p>
-              <div class="stat-row">
-                <div class="stat-box"><span class="mono">ÚLTIMO</span><strong id="rouletteLast">-</strong></div>
-                <div class="stat-box"><span class="mono">GANADAS</span><strong id="rouletteWins">0</strong></div>
-              </div>
-              <div class="game-msg" id="rouletteMsg">Elegí tu apuesta y color, y girá la ruleta.</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 4. SUIKA VEVO (PUZLE DE FUSIÓN) -->
+        <!-- 3. SUIKA VEVO (PUZLE DE FUSIÓN) -->
         <div class="game-room" id="room-suika">
           <div class="game-layout">
             <div class="game-stage">
@@ -486,42 +451,10 @@
           </div>
         </div>
 
-        <!-- 5. APUESTAS -->
-        <div class="game-room" id="room-bet">
-          <div class="game-layout">
-            <div class="game-stage">
-              <div class="bet-box">
-                <div class="mono">MONEDA VEVO · PAGA x2</div>
-                <div class="bet-coin" id="betCoin">✝</div>
-                <div class="actions" style="margin-top:0">
-                  <button class="btn primary" id="betHeads">CARA (x2)</button>
-                  <button class="btn" id="betTails">CRUZ (x2)</button>
-                </div>
-              </div>
-            </div>
-            <div class="game-info">
-              <div class="mono">MESA DE APUESTAS</div>
-              <h3>Cara o Cruz VEVO</h3>
-              <p>Elegí el monto y apostá a <strong>Cara</strong> o <strong>Cruz</strong>. Si acertás, ganás el doble de tu apuesta. Si perdés, es <strong>GAME OVER</strong>.</p>
-              <div class="stat-row">
-                <div class="stat-box"><span class="mono">APUESTA</span><strong id="betAmountDisplay">10</strong></div>
-                <div class="stat-box"><span class="mono">SALDO</span><strong id="betBalance">50</strong></div>
-              </div>
-              <div class="actions" style="margin-top:0">
-                <button class="btn" data-bet="5">5</button>
-                <button class="btn" data-bet="10">10</button>
-                <button class="btn" data-bet="25">25</button>
-                <button class="btn" data-bet="50">50</button>
-              </div>
-              <div class="game-msg" id="betMsg">Elegí Cara o Cruz para tirar la moneda.</div>
-            </div>
-          </div>
-        </div>
-        
           <div class="game-room" id="room-invaders">
             <div class="extra-game-layout"><div class="extra-canvas-wrap"><canvas id="invadersCanvas" width="640" height="360" tabindex="0" aria-label="Juego Space Invaders"></canvas><div class="touch-controls" aria-label="Controles táctiles">
 <button class="btn" data-inv-key="ArrowLeft">◀</button><button class="btn" data-inv-key="ArrowUp">▲</button><button class="btn" data-inv-key="ArrowDown">▼</button><button class="btn" data-inv-key="ArrowRight">▶</button>
-</div></div><div class="game-info"><div class="mono">ARCADE · SUPERVIVENCIA</div><h3>Space Invaders VEVO</h3><p>Movete libremente en todas las direcciones. Tu nave dispara automáticamente; esquivá ataques, recogé mejoras y repará tu integridad.</p><div class="stat-row"><div class="stat-box"><span class="mono">PUNTOS</span><strong id="invadersScore">0</strong></div><div class="stat-box"><span class="mono">RÉCORD</span><strong id="invadersBest">0</strong></div></div><button class="btn primary" id="invadersStart">INICIAR MISIÓN</button><div class="game-msg" id="invadersMsg">Disparo automático · recogé mejoras para sobrevivir.</div><small>Mejoras: D doble disparo · S escudo · R cadencia · + reparación</small></div></div>
+</div></div><div class="game-info"><div class="mono">ARCADE · SUPERVIVENCIA</div><h3>Space Invaders VEVO</h3><p>Movete libremente en todas las direcciones. Tu nave dispara automáticamente; esquivá ataques, recogé mejoras y repará tu integridad.</p><div class="stat-row"><div class="stat-box"><span class="mono">PUNTOS</span><strong id="invadersScore">0</strong></div><div class="stat-box"><span class="mono">RÉCORD</span><strong id="invadersBest">0</strong></div></div><div class="vevo-live-reward"><div><span class="mono">FICHAS GANADAS EN PARTIDA</span><small id="invadersReward">Puntos y fichas se guardan al jugar.</small></div><strong id="invadersEarned">+0</strong></div><button class="btn primary" id="invadersStart">INICIAR MISIÓN</button><div class="game-msg" id="invadersMsg">Disparo automático · recogé mejoras para sobrevivir.</div><small>Mejoras: D doble disparo · S escudo · R cadencia · + reparación</small></div></div>
           </div>
           <div class="game-room" id="room-breakout">
             <div class="extra-game-layout breakout-layout">
@@ -538,12 +471,78 @@
                   <div class="stat-box"><span class="mono">NIVEL</span><strong id="breakoutLevel">1</strong></div>
                   <div class="stat-box"><span class="mono">VIDAS</span><strong id="breakoutLives">3</strong></div>
                 </div>
-                <button class="btn primary" id="breakoutStart" type="button">EMPEZAR PARTIDA</button>
+                <div class="vevo-live-reward"><div><span class="mono">FICHAS GANADAS EN PARTIDA</span><small id="breakoutReward">Puntos y fichas se guardan al jugar.</small></div><strong id="breakoutEarned">+0</strong></div><button class="btn primary" id="breakoutStart" type="button">EMPEZAR PARTIDA</button>
                 <div class="game-msg" id="breakoutMsg">Usá ← → o A/D, el mouse o arrastrá con el dedo. Espacio o toque para lanzar.</div>
                 <small>Mejoras: plataforma ancha · multibola · pelota lenta · vida extra · fuego.</small>
               </div>
             </div>
           </div>
+
+        <div class="game-room vevo-new-room" id="room-orbit">
+          <div class="extra-game-layout vevo-new-layout">
+            <div class="vevo-new-stage">
+              <canvas id="orbitCanvas" width="620" height="480" tabindex="0" aria-label="Órbita VEVO" aria-describedby="orbitHelp"></canvas>
+              <div class="vevo-game-controls vevo-orbit-controls" aria-label="Apuntar y lanzar la pelota">
+                <button type="button" class="btn" data-vevo-control="orbit-left" aria-label="Girar la mira a la izquierda">↶</button>
+                <button type="button" class="btn" data-vevo-control="orbit-right" aria-label="Girar la mira a la derecha">↷</button>
+                <button type="button" class="btn primary" data-vevo-control="orbit-launch" aria-label="Lanzar la pelota">▶ LANZAR</button>
+                <button type="button" class="btn" data-vevo-control="orbit-pulse" aria-label="Activar pulso para ralentizar los anillos">✦ PULSO</button>
+              </div>
+            </div>
+            <div class="game-info">
+              <div class="mono">ARCADE · PRECISIÓN Y REFLEJOS</div>
+              <h3>Órbita VEVO</h3>
+              <p>Apuntá y lanzá el núcleo de energía por las aberturas de los anillos giratorios. La pelota rebota por inercia y no podés dirigirla durante el tiro. Solo se elimina un anillo al atravesar su abertura por completo.</p>
+              <div class="stat-row vevo-new-stats"><div class="stat-box"><span class="mono">PUNTOS</span><strong id="orbitScore">0</strong></div><div class="stat-box"><span class="mono">RÉCORD</span><strong id="orbitBest">0</strong></div><div class="stat-box"><span class="mono">SECTOR</span><strong id="orbitLevel">1</strong></div><div class="stat-box"><span class="mono">CRISTALES</span><strong id="orbitEnergy">0</strong></div></div>
+               <div class="vevo-upgrade-grid"><button class="vevo-upgrade btn" id="orbitDamage" type="button" disabled aria-label="Mejorar fuerza: aumenta la potencia del lanzamiento"><span>FUERZA · POTENCIA</span><strong id="orbitDamageLevel">Nivel 1</strong><small id="orbitDamageCost">12 cristales</small></button><button class="vevo-upgrade btn" id="orbitIncome" type="button" disabled aria-label="Mejorar generador: más cristales por abertura"><span>GENERADOR</span><strong id="orbitIncomeLevel">Nivel 1</strong><small id="orbitIncomeCost">18 cristales</small></button></div><div class="vevo-progress" aria-label="Progreso de anillos atravesados"><i id="orbitProgress"></i></div>
+              <div class="vevo-live-reward"><div><span class="mono">FICHAS GANADAS EN PARTIDA</span><small id="orbitReward">+15 fichas al completar un sector · límite diario.</small></div><strong id="orbitEarned">+0</strong></div><div class="vevo-game-actions">
+                <button class="btn primary" id="orbitStart" type="button">INICIAR / REINICIAR NIVEL</button>
+              </div>
+              <div class="game-msg" id="orbitMsg" role="status" aria-live="polite">Iniciá una expedición para activar el núcleo.</div>
+              <small class="vevo-game-help" id="orbitHelp">Apuntá con el mouse o manteniendo un dedo sobre el escenario y soltá para lanzar. También podés girar la mira con ←/→ o A/D y lanzar con Espacio o el botón Lanzar. Esperá a que la pelota se detenga antes de volver a tirar. P/Pulso ralentiza los anillos durante 1,5 s. La Fuerza aumenta la potencia; el Generador, los cristales por abertura. Las ganancias se acreditan automáticamente al jugar.</small>
+            </div>
+          </div>
+        </div>
+        <div class="game-room vevo-new-room" id="room-prisma">
+          <div class="extra-game-layout vevo-new-layout">
+            <div class="vevo-new-stage">
+              <canvas id="prismaCanvas" width="480" height="520" tabindex="0" aria-label="TETRIS" aria-describedby="prismaHelp"></canvas>
+              <div class="vevo-game-controls" aria-label="Controles del juego"><button type="button" class="btn" data-vevo-control="prisma-left" aria-label="Mover izquierda">◀</button><button type="button" class="btn" data-vevo-control="prisma-rotate" aria-label="Girar pieza">↻</button><button type="button" class="btn" data-vevo-control="prisma-right" aria-label="Mover derecha">▶</button><button type="button" class="btn" data-vevo-control="prisma-down" aria-label="Bajar una fila">▼</button><button type="button" class="btn" data-vevo-control="prisma-drop" aria-label="Caída directa">⇊</button></div>
+            </div>
+            <div class="game-info">
+              <div class="mono">ARCADE · PUZLE</div>
+              <h3>TETRIS</h3>
+              <p>Encajá las piezas que caen, completá líneas horizontales y evitá que la pila llegue al borde superior.</p>
+              <div class="stat-row vevo-new-stats"><div class="stat-box"><span class="mono">PUNTOS</span><strong id="prismaScore">0</strong></div><div class="stat-box"><span class="mono">RÉCORD</span><strong id="prismaBest">0</strong></div><div class="stat-box"><span class="mono">FILAS</span><strong id="prismaLines">0</strong></div><div class="stat-box"><span class="mono">NIVEL</span><strong id="prismaLevel">1</strong></div></div>
+              
+              <div class="vevo-live-reward"><div><span class="mono">FICHAS GANADAS EN PARTIDA</span><small id="prismaReward">+15 fichas por nivel completado · farmeo ilimitado.</small></div><strong id="prismaEarned">+0</strong></div><div class="vevo-game-actions">
+                <button class="btn primary" id="prismaStart" type="button">INICIAR / REINICIAR NIVEL</button>
+              </div>
+              <div class="game-msg" id="prismaMsg" role="status" aria-live="polite">Comenzá una partida y armá filas completas.</div>
+              <small class="vevo-game-help" id="prismaHelp">← / → mover · ↑ o X rotar · ↓ bajar · Espacio caída directa. También podés usar los botones táctiles.</small>
+            </div>
+          </div>
+        </div>
+        <div class="game-room vevo-new-room" id="room-abyss">
+          <div class="extra-game-layout vevo-new-layout">
+            <div class="vevo-new-stage">
+              <canvas id="abyssCanvas" width="620" height="520" tabindex="0" aria-label="Caída Abisal" aria-describedby="abyssHelp"></canvas>
+              <div class="vevo-game-controls" aria-label="Controles del juego"><button type="button" class="btn" data-vevo-control="abyss-left" aria-label="Girar columna izquierda">⟲ IZQUIERDA</button><button type="button" class="btn" data-vevo-control="abyss-right" aria-label="Girar columna derecha">DERECHA ⟳</button></div>
+            </div>
+            <div class="game-info">
+              <div class="mono">ARCADE · REFLEJOS Y ROTACIÓN</div>
+              <h3>Caída Abisal</h3>
+              <p>Girá la estructura para guiar la esfera por las aberturas de la columna. Las plataformas turquesa permiten rebotar; las coral son peligrosas. Tres huecos consecutivos activan el descenso imparable.</p>
+              <div class="stat-row vevo-new-stats"><div class="stat-box"><span class="mono">PUNTOS</span><strong id="abyssScore">0</strong></div><div class="stat-box"><span class="mono">RÉCORD</span><strong id="abyssBest">0</strong></div><div class="stat-box"><span class="mono">SECTOR</span><strong id="abyssLevel">1</strong></div><div class="stat-box"><span class="mono">RACHA</span><strong id="abyssCombo">0</strong></div></div>
+              <div class="vevo-progress" aria-label="Progreso del sector"><i id="abyssProgress"></i></div>
+              <div class="vevo-live-reward"><div><span class="mono">FICHAS GANADAS EN PARTIDA</span><small id="abyssReward">+15 fichas al completar un sector · límite diario.</small></div><strong id="abyssEarned">+0</strong></div><div class="vevo-game-actions">
+                <button class="btn primary" id="abyssStart" type="button">INICIAR / REINICIAR NIVEL</button>
+              </div>
+              <div class="game-msg" id="abyssMsg" role="status" aria-live="polite">Iniciá el descenso y girá la columna.</div>
+              <small class="vevo-game-help" id="abyssHelp">Arrastrá horizontalmente, usá ← / → o mantené los botones. Caé por los huecos y evitá las zonas coral; una racha de 3 rompe la siguiente plataforma.</small>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -565,7 +564,7 @@
           <span class="mono" style="margin-left:8px">ÁLBUM:</span>
           <strong id="cardProgress" style="color:var(--green)">0 / 8</strong>
           <span class="mono" style="margin-left:8px">PITY:</span>
-          <strong id="gachaPity" style="color:var(--gold)">0 / 10</strong>
+          <strong id="gachaPity" style="color:var(--gold)">0 / 90</strong>
         </div>
         <div class="actions" style="margin-top:0">
           <button class="btn primary" id="pullOneBtn">TIRADA x1 (160 FICHAS)</button>
@@ -581,6 +580,7 @@
         <div class="gacha-pull-grid" id="gachaPullGrid"></div>
       </div>
       <div class="game-msg" id="cardsMsg" style="margin-bottom:16px">Hacé una tirada x1 o x10. Las cartas se guardan automáticamente en tu álbum.</div>
+      <section class="gacha-history-wrap"><button class="btn gacha-history-toggle" type="button" id="gachaHistoryToggle" aria-expanded="false"><span>HISTORIAL DE TIRADAS</span><small id="gachaHistoryCount">0 tiradas</small></button><div class="gacha-history-panel" id="gachaHistoryPanel" hidden><div class="gacha-history-head"><strong>Últimas tiradas</strong><span>Se guardan las 250 más recientes en este navegador.</span></div><div id="gachaHistoryList" class="gacha-history-list"></div></div></section>
 
       <div class="profile-panel" id="albumSection">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
@@ -676,13 +676,16 @@
      ===================================================================== -->
 <audio id="bgMusic" loop preload="none" src="assets/Zelda Twilight Princess - Malo Mart EXTENDED_320k.mp3"></audio>
 
-<script src="script.js"></script>
-<script src="missions.js"></script>
+<script src="script.js?v=18"></script>
+<script src="missions.js?v=10"></script>
 <script src="missions-hub.js"></script>
-<script src="expansion-beta.js"></script>
-<script src="extra-games.js"></script>
+<script src="expansion-beta.js?v=5"></script>
+<script src="arcade-live-rewards.js?v=6"></script>
+<script src="extra-games.js?v=5"></script>
+<script src="arcade-expansion.js?v=9"></script>
 <script src="arcade-polish.js" defer></script>
-<script src="arcade-control.js" defer></script>
+<script src="arcade-control.js?v=11" defer></script>
+<script src="developer-mode.js?v=10" defer></script>
 
 </body>
 </html>
