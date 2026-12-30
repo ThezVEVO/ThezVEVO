@@ -1,0 +1,93 @@
+/* THEZVEVO · Estilos de los cuatro minijuegos nuevos */
+#arcade .casino-stage{min-width:0;min-height:410px;border-radius:13px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#236048 0,#124333 48%,#0b2b25 100%);border:1px solid rgba(117,220,174,.3);padding:clamp(12px,2vw,22px);display:flex;flex-direction:column;justify-content:center;gap:15px;box-shadow:inset 0 0 50px #061b1680}
+.casino-table-label{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#cce9d9;font:10px var(--mono);letter-spacing:.12em;flex-wrap:wrap}
+.casino-table-label b{font:700 16px var(--display);letter-spacing:.06em;color:#fff}
+.casino-hand{display:grid;gap:9px;min-height:112px}
+.casino-hand-head{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#effbf4;font:600 11px var(--mono);letter-spacing:.1em}
+.casino-hand-head span{font:700 18px var(--display);color:#ffe5a6;min-width:30px;text-align:right}
+.casino-cards{display:flex;align-items:center;justify-content:center;gap:clamp(5px,1.3vw,12px);min-height:89px;flex-wrap:wrap}
+.casino-card{position:relative;display:flex;flex-direction:column;justify-content:space-between;width:clamp(48px,8vw,67px);height:clamp(68px,11vw,94px);padding:7px 8px;border-radius:8px;background:linear-gradient(145deg,#fff,#e9edf3);box-shadow:0 5px 12px #00150f65;color:#172033;font:700 17px Georgia,serif;flex-shrink:0;animation:casino-card-in .22s ease-out both}
+.casino-card>span{font-size:23px;line-height:1}
+.casino-card>i{align-self:flex-end;font-size:17px;font-style:normal;line-height:1}
+.casino-card.is-red{color:#d83e55}
+.casino-card-hidden{justify-content:center;align-items:center;color:#f4dcaa;background:repeating-linear-gradient(45deg,#203b68 0 5px,#294c7d 5px 10px);border:2px solid #e7d49d}
+.casino-card-hidden span{font-size:28px}
+@keyframes casino-card-in{from{transform:translateY(8px) scale(.94);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+.casino-table-divider{height:1px;background:linear-gradient(90deg,transparent,#b2ddbd88,transparent);display:grid;place-items:center;color:#d1edc9;font-size:13px}
+.casino-table-divider span{background:#124333;padding:0 12px}
+.casino-round-message{padding:11px 13px;border-radius:9px;background:rgba(1,17,12,.36);border:1px solid rgba(211,240,222,.13);color:#e7f5ea;font-size:12px;line-height:1.5;text-align:center;min-height:43px;display:grid;place-items:center}
+.casino-action-grid{grid-template-columns:1fr 1fr}
+.casino-action-grid #blackjackDeal{grid-column:1/-1}
+#arcade .casino-action-grid .btn{margin:0;min-height:42px}
+#arcade .casino-action-grid .btn:disabled{opacity:.35;cursor:not-allowed}
+#arcade .mines-stage{background:linear-gradient(145deg,#121a2c,#0a1020 70%);border-color:rgba(116,151,219,.25);min-height:410px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.mines-topline,.mines-board-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.mines-topline>div:first-child{display:grid;gap:3px}
+.mines-topline .mono{font-size:9px;color:var(--muted)}
+.mines-topline strong{font:700 18px var(--display);color:#f2d58c}
+.mines-status{font-size:11px;color:#c8d4e8;text-align:right}
+.mines-board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;width:min(100%,450px);margin:0 auto;touch-action:manipulation}
+#arcade .mines-cell{min-width:0;aspect-ratio:1;border:1px solid #3b4a68;border-radius:5px;padding:0;margin:0;background:linear-gradient(145deg,#273956,#1b2942);color:#eff5ff;font:700 clamp(12px,2.2vw,17px) var(--mono);box-shadow:inset 0 1px 0 #ffffff12,0 2px 3px #0004;cursor:pointer;display:grid;place-items:center}
+#arcade .mines-cell:not(:disabled):hover{filter:brightness(1.28);border-color:#8aa6d5}
+#arcade .mines-cell.is-revealed{background:#d7dfeb;border-color:#aab7cb;box-shadow:none;color:#233047;cursor:default}
+#arcade .mines-cell.is-mine{background:#4b2636;color:#ffb5a5}
+#arcade .mines-cell.is-hit{background:#ad3547;color:#fff}
+#arcade .mines-cell.is-flagged{color:#ffce75;border-color:#96743e;background:linear-gradient(145deg,#423b2a,#26283b)}
+#arcade .mines-cell.mine-n1{color:#2b66bd}#arcade .mines-cell.mine-n2{color:#258552}#arcade .mines-cell.mine-n3{color:#d14b4b}#arcade .mines-cell.mine-n4{color:#7141a8}#arcade .mines-cell.mine-n5{color:#a24d25}#arcade .mines-cell.mine-n6{color:#298c9b}#arcade .mines-cell.mine-n7{color:#222}#arcade .mines-cell.mine-n8{color:#777}
+.mines-board-footer{font:9px var(--mono);letter-spacing:.06em;color:var(--muted)}
+#arcade #minesFlag[aria-pressed="true"]{border-color:#d4af65;color:#f4d58c}
+#arcade .flappy-layout{grid-template-columns:minmax(0,1.15fr) minmax(250px,.85fr)}
+#arcade .flappy-stage{background:linear-gradient(145deg,#153348,#0b1928);border-color:rgba(117,205,235,.28);padding:10px;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:470px}
+.flappy-topline{width:min(100%,480px);display:flex;justify-content:space-between;align-items:center;gap:8px;color:#d6f1ff;font:800 11px var(--mono);letter-spacing:.08em}
+.flappy-topline strong{font:900 17px var(--display);color:#fff}.flappy-topline strong span{color:#f4ca63}.flappy-topline small{font:9px var(--mono);color:#8fb5c9}
+#arcade #flappyCanvas{display:block;width:min(100%,480px);height:auto;aspect-ratio:12/13;border-radius:10px;border:1px solid #ffffff22;box-shadow:0 10px 35px #0005;touch-action:manipulation;user-select:none}
+.flappy-mobile-hint{width:min(100%,480px);text-align:center;color:#a9c5d6;font:9px var(--mono);letter-spacing:.07em;padding:3px}
+#arcade .crossy-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+#arcade .crossy-stage{background:#343638;border-color:rgba(255,255,255,.12);padding:0;overflow:hidden;border-radius:13px 13px 0 0;box-shadow:0 12px 30px #0003}
+.crossy-brandbar{height:42px;display:flex;align-items:center;gap:18px;padding:0 16px;background:linear-gradient(90deg,#25292d,#414447);color:#f4f5f5;font:800 11px var(--mono);letter-spacing:.07em}
+.crossy-brandbar strong{font:900 16px var(--display);color:#fff}.crossy-brandbar>span:nth-child(2){color:#c5d0d5;font-size:9px}.crossy-mini-record{margin-left:auto;color:#abb7bc;font-size:9px}.crossy-mini-record b{color:#fff;font-size:12px}
+#arcade #crossyCanvas{display:block;width:100%;height:auto;aspect-ratio:12/5;background:#666869;touch-action:none;user-select:none;cursor:crosshair}
+#arcade .crossy-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:13px;background:linear-gradient(145deg,#282b30,#1d2026);border:1px solid #ffffff17;border-top:0;border-radius:0 0 13px 13px;padding:15px clamp(12px,2vw,22px)}
+.crossy-stats-row{display:grid;grid-template-columns:repeat(2,minmax(80px,.45fr)) minmax(180px,1.2fr);gap:9px;align-items:stretch}
+.crossy-stats-row .stat-box{background:#343940;border:1px solid #ffffff12;border-radius:8px;padding:9px 11px;display:grid;gap:4px}.crossy-stats-row .stat-box strong{font:800 21px var(--display);color:#fff}.crossy-stats-row .mono{font-size:8px;color:#aeb8c1}
+.crossy-stats-row .vevo-live-reward{margin:0;background:#343940;border-color:#ffffff12}
+.crossy-control-panel{display:grid;grid-template-columns:minmax(220px,1.1fr) auto minmax(145px,.8fr);gap:12px;align-items:end}
+.crossy-difficulty-wrap{display:grid;gap:7px}.crossy-difficulty-wrap>.mono{font-size:9px;color:#b9c1c7}
+.crossy-difficulty{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:4px;border-radius:8px;background:#14171c}
+#arcade .crossy-difficulty button{min-width:0;min-height:34px;margin:0;padding:5px 7px;border:1px solid transparent;border-radius:6px;background:transparent;color:#aeb7c0;font:700 9px var(--mono);cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+#arcade .crossy-difficulty button:hover{background:#ffffff10;color:#fff}
+#arcade .crossy-difficulty button.is-selected{background:#59616a;color:#fff;border-color:#8b969f;box-shadow:inset 0 1px #ffffff18}
+.crossy-pad{display:grid;grid-template-columns:repeat(4,36px);gap:5px;align-items:center}
+#arcade .crossy-pad button{min-height:35px;margin:0;padding:0;border:1px solid #ffffff22;border-radius:7px;background:#343940;color:#f4f5f7;font:800 14px var(--mono);cursor:pointer}
+#arcade .crossy-pad button:active{background:#59616a;transform:translateY(1px)}
+#arcade .crossy-play{min-height:52px;margin:0;background:linear-gradient(180deg,#70d276,#4bb656);border-color:#86e38b;color:#092b13;font:900 20px var(--display);box-shadow:0 4px 0 #267f37}
+#arcade .crossy-play:hover{filter:brightness(1.06)}
+#arcade .crossy-panel .game-msg{margin:0;background:#13171d;border-color:#ffffff12;color:#d8e0e8}
+@media(max-width:860px){#arcade .casino-stage,#arcade .mines-stage{min-height:360px}#arcade .flappy-layout{grid-template-columns:minmax(0,1fr)}#arcade .flappy-stage{min-height:0}.crossy-control-panel{grid-template-columns:minmax(0,1fr) minmax(135px,.6fr)}.crossy-pad{grid-column:1/-1;grid-row:2;grid-template-columns:repeat(4,42px)}#arcade .crossy-play{grid-column:2;grid-row:1}}
+@media(max-width:560px){#arcade .casino-stage,#arcade .mines-stage{padding:12px 9px;min-height:330px;gap:11px}.casino-hand{min-height:88px}.casino-card{width:48px;height:68px;padding:6px;font-size:15px}.casino-card>span{font-size:20px}.mines-board{gap:3px}.mines-board-footer{font-size:8px}.casino-action-grid{grid-template-columns:1fr 1fr}.casino-action-grid #blackjackDeal{grid-column:1/-1}.crossy-brandbar{height:36px;padding:0 9px;gap:8px}.crossy-brandbar strong{font-size:13px}.crossy-brandbar>span:nth-child(2){font-size:7px}.crossy-mini-record{font-size:7px}.crossy-mini-record b{font-size:10px}#arcade #crossyCanvas{aspect-ratio:12/6.5}.crossy-stats-row{grid-template-columns:1fr 1fr}.crossy-stats-row .vevo-live-reward{grid-column:1/-1}.crossy-control-panel{grid-template-columns:1fr;gap:10px}.crossy-difficulty-wrap{min-width:0}.crossy-pad{grid-column:auto;grid-row:auto;grid-template-columns:repeat(4,1fr)}#arcade .crossy-pad button{min-height:40px}#arcade .crossy-play{grid-column:auto;grid-row:auto;min-height:48px}}
+@media(prefers-reduced-motion:reduce){.casino-card{animation:none}}
+
+@media(prefers-reduced-motion:reduce){.casino-card{animation:none}}
+
+
+/* RANKING GLOBAL VEVO · se muestra debajo de las salas del Arcade */
+#arcade .vevo-global-ranking{margin:18px 0 0;padding:clamp(16px,2.4vw,24px);border:1px solid rgba(255,255,255,.12);border-radius:14px;background:linear-gradient(140deg,#1e2734,#111923);box-shadow:0 12px 34px #0003;color:#edf3fa}
+.vevo-ranking-heading{display:flex;justify-content:space-between;align-items:end;gap:18px;flex-wrap:wrap}
+.vevo-ranking-heading .mono{font-size:9px;letter-spacing:.13em;color:#a4b6c7}
+.vevo-ranking-heading h3{margin:5px 0 4px;font:800 clamp(22px,3vw,30px) var(--display);text-transform:uppercase;color:#fff}
+.vevo-ranking-heading h3 span{color:#f0c66c}
+.vevo-ranking-heading p{margin:0;color:#aebdca;font-size:12px;line-height:1.5}
+.vevo-ranking-controls{display:flex;align-items:end;gap:8px;flex-wrap:wrap}
+.vevo-ranking-controls label{display:grid;gap:5px;color:#aebdca;font:700 9px var(--mono);letter-spacing:.08em}
+#arcade #vevoRankingGame{min-width:160px;min-height:38px;padding:8px 30px 8px 10px;border:1px solid #ffffff22;border-radius:8px;background:#283443;color:#fff;font:700 11px var(--mono)}
+#arcade #vevoRankingRefresh{margin:0;min-height:38px;padding:8px 13px;border:1px solid #ffffff25;background:#384758;color:#f4f7fa;font:800 10px var(--mono)}
+#arcade #vevoRankingRefresh:disabled{opacity:.5;cursor:wait}
+.vevo-ranking-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 9px;padding:9px 11px;border-radius:7px;background:#0d141d;color:#91a4b7;font:9px var(--mono)}
+#vevoRankingStatus[data-state="ok"]{color:#8fe0a1}#vevoRankingStatus[data-state="error"]{color:#ff9d9d}#vevoRankingStatus[data-state="loading"]{color:#f0d18a}#vevoRankingStatus[data-state="pending"]{color:#e7c77c}
+.vevo-ranking-list{list-style:none;counter-reset:none;display:grid;gap:6px;margin:0;padding:0}
+.vevo-ranking-list li{display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:42px;padding:8px 12px;border:1px solid #ffffff0d;border-radius:7px;background:#ffffff08;color:#f2f5f9;font-size:12px}
+.vevo-ranking-list li:nth-child(-n+3):not(.vevo-ranking-empty){background:linear-gradient(90deg,#f0c66c12,#ffffff08)}
+.vevo-ranking-position{color:#f0c66c;font:800 12px var(--mono)}
+.vevo-ranking-score{color:#a8e2b0;font:900 13px var(--mono);font-variant-numeric:tabular-nums}
+.vevo-ranking-empty{display:block!important;text-align:center;color:#99a9b8!important;font-size:11px!important;padding:18px!important}
+@media(max-width:560px){.vevo-ranking-heading{align-items:stretch}.vevo-ranking-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end}.vevo-ranking-controls label{min-width:0}.vevo-ranking-controls select{width:100%;min-width:0!important}.vevo-ranking-controls button{white-space:nowrap}.vevo-ranking-meta{font-size:8px}.vevo-ranking-list li{grid-template-columns:42px minmax(0,1fr) auto;gap:8px;padding:8px}}

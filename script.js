@@ -196,6 +196,8 @@ function addScore(pts, completedGameId, options = {}) {
   if (options.liveRun && pts > 0) window.dispatchEvent(new CustomEvent('thez:game-progress', { detail: { id: completedGameId, score: pts } }));
   else if (Number(pts) > 0 || completedGameId) window.dispatchEvent(new CustomEvent('thez:game-complete', { detail: { id: completedGameId || activeRoom?.id || 'arcade-general', score: Number(pts) || 0, completedRun: Boolean(completedGameId) } }));
   localStorage.vevoGlobalScore = globalScore;
+  // Sincroniza el puntaje acumulado en el ranking global anónimo (si está configurado).
+  window.vevoGlobalRanking?.submitScore?.('overall', globalScore);
   const gs = $('#globalScore');
   if (gs) gs.textContent = globalScore;
   const arcadeScore = $('#arcadeGlobalScore');
@@ -327,7 +329,19 @@ const TROPHIES = [
   { id: "abyss-first", ico: "↧", name: "Al fondo del pozo", desc: "Atravesá 15 plataformas en total en Caída Abisal.", reward: 100, check: p => (p.stats.abyssFloors || 0) >= 15 },
   { id: "abyss-combo", ico: "⚡", name: "Caída meteórica", desc: "Atravesá 3 huecos seguidos en Caída Abisal.", reward: 180, check: p => (p.stats.abyssCombo || 0) >= 3 },
   { id: "abyss-sectors", ico: "◈", name: "Explorador del abismo", desc: "Superá 3 sectores en una partida de Caída Abisal.", reward: 350, check: p => (p.stats.abyssStages || 0) >= 3 },
-  { id: "abyss-master", ico: "✷", name: "Horizonte infinito", desc: "Conseguí 2.500 puntos en Caída Abisal.", reward: 650, check: p => (p.stats.abyssBest || 0) >= 2500 }
+  { id: "abyss-master", ico: "✷", name: "Horizonte infinito", desc: "Conseguí 2.500 puntos en Caída Abisal.", reward: 650, check: p => (p.stats.abyssBest || 0) >= 2500 },
+  { id: "blackjack-first", ico: "🂡", name: "Primera veintiuna", desc: "Ganaste una mano de Black Jack.", reward: 100, check: () => Number(localStorage.getItem('vevoCasino-blackjackWins') || 0) >= 1 },
+  { id: "blackjack-natural", ico: "♠", name: "As bajo la manga", desc: "Conseguí un blackjack natural con tus dos primeras cartas.", reward: 180, check: () => Number(localStorage.getItem('vevoCasino-blackjackNaturals') || 0) >= 1 },
+  { id: "blackjack-streak", ico: "♛", name: "La mesa es tuya", desc: "Ganaste 5 manos seguidas de Black Jack.", reward: 320, check: () => Number(localStorage.getItem('vevoCasino-blackjackBestStreak') || 0) >= 5 },
+  { id: "mines-first", ico: "💣", name: "Desactivador", desc: "Despejá un campo completo en Busca Minas.", reward: 120, check: () => Number(localStorage.getItem('vevoCasino-minesWins') || 0) >= 1 },
+  { id: "mines-scout", ico: "🔎", name: "Ojo de detector", desc: "Revelá 100 casillas seguras en total.", reward: 180, check: () => Number(localStorage.getItem('vevoCasino-minesCells') || 0) >= 100 },
+  { id: "mines-veteran", ico: "🧠", name: "Campo impecable", desc: "Despejá 5 campos completos en Busca Minas.", reward: 420, check: () => Number(localStorage.getItem('vevoCasino-minesWins') || 0) >= 5 },
+  { id: "flappy-first", ico: "🐤", name: "Primer aleteo", desc: "Superá tu primera tubería en Flappy Bird VEVO.", reward: 100, check: () => Number(localStorage.getItem('vevoCasino-flappyBest') || 0) >= 1 },
+  { id: "flappy-10", ico: "🪽", name: "Alas de acero", desc: "Superá 10 tuberías en una partida de Flappy Bird VEVO.", reward: 240, check: () => Number(localStorage.getItem('vevoCasino-flappyBest') || 0) >= 10 },
+  { id: "flappy-25", ico: "🏆", name: "Dueño del cielo", desc: "Superá 25 tuberías en una partida de Flappy Bird VEVO.", reward: 450, check: () => Number(localStorage.getItem('vevoCasino-flappyBest') || 0) >= 25 },
+  { id: "crossy-10", ico: "🐔", name: "Primer cruce", desc: "Cruzá 10 carriles en una partida de Crossy Road.", reward: 100, check: () => Number(localStorage.getItem('vevoCasino-crossyBest') || 0) >= 10 },
+  { id: "crossy-30", ico: "🚦", name: "Entre el tránsito", desc: "Cruzá 30 carriles en una partida de Crossy Road.", reward: 250, check: () => Number(localStorage.getItem('vevoCasino-crossyBest') || 0) >= 30 },
+  { id: "crossy-50", ico: "🏆", name: "Leyenda del asfalto", desc: "Cruzá 50 carriles en una partida de Crossy Road.", reward: 500, check: () => Number(localStorage.getItem('vevoCasino-crossyBest') || 0) >= 50 }
 ];
 
 const PROFILE_STORE_KEY = 'vevoProfilesV1';
@@ -482,7 +496,11 @@ function getValidFavoriteCard() {
 }
 
 function hasSavedProfile() {
-  return localStorage.getItem('vevoProfileSaved') === '1';
+  try {
+    return localStorage.getItem('vevoProfileSaved') === '1';
+  } catch {
+    return false;
+  }
 }
 
 function updateArcadeLockUI() {
@@ -490,7 +508,13 @@ function updateArcadeLockUI() {
   if (!overlay) return;
   const unlocked = hasSavedProfile();
   overlay.classList.toggle('hidden', unlocked);
+  overlay.hidden = unlocked;
+  overlay.setAttribute('aria-hidden', String(unlocked));
   overlay.style.display = unlocked ? 'none' : '';
+  overlay.style.pointerEvents = unlocked ? 'none' : '';
+  document.querySelectorAll('.arcade-tab').forEach(tab => {
+    tab.setAttribute('aria-disabled', String(!unlocked));
+  });
 }
 
 function requireProfileToPlay() {
@@ -502,6 +526,7 @@ function requireProfileToPlay() {
   setTimeout(() => { if ($('#profileNameInput')) $('#profileNameInput').focus(); }, 350);
   return false;
 }
+window.requireProfileToPlay = requireProfileToPlay;
 
 if ($('#arcadeGoProfileBtn')) {
   $('#arcadeGoProfileBtn').onclick = () => {
@@ -517,26 +542,63 @@ if ($('#arcadeGoProfileBtn')) {
 
 function handleProfileSubmit(e) {
   e.preventDefault();
+  const form = $('#profileForm');
+  const msg = $('#profileMsg');
+  const saveButton = form?.querySelector('button[type="submit"]');
   const prof = getActiveProfile();
-  prof.name = ($('#profileNameInput')?.value || '').trim() || 'Invitado';
-  prof.emoji = '🦇';
-  prof.bio = ($('#profileBioInput')?.value || '').trim();
-  const avUrl = ($('#profileAvatarUrl')?.value || '').trim();
-  const bnUrl = ($('#profileBannerUrl')?.value || '').trim();
-  if (avUrl) prof.avatarUrl = avUrl;
-  if (bnUrl) prof.bannerUrl = bnUrl;
-  saveProfileStore();
-  localStorage.setItem('vevoProfileSaved', '1');
-  isEditingProfile = false;
-  renderProfileUI();
-  updateArcadeLockUI();
-  sfx('win');
-  showToast(`✅ Perfil "${formatVevoName(prof.name)}" guardado. ¡Arcade desbloqueado!`);
-  if ($('#profileMsg')) $('#profileMsg').textContent = `Perfil "${formatVevoName(prof.name)}" guardado. ¡Ya podés jugar en el Arcade!`;
-}
+  if (!prof) {
+    if (msg) msg.textContent = 'No se pudo cargar el perfil. Recargá la página e intentá de nuevo.';
+    return;
+  }
 
-if ($('#profileForm')) {
-  $('#profileForm').addEventListener('submit', handleProfileSubmit);
+  const name = ($('#profileNameInput')?.value || '').trim().slice(0, 24) || 'Invitado';
+  const bio = ($('#profileBioInput')?.value || '').trim().slice(0, 180);
+  const avatarUrl = ($('#profileAvatarUrl')?.value || '').trim();
+  const bannerUrl = ($('#profileBannerUrl')?.value || '').trim();
+  const validImageUrl = value => {
+    if (!value) return true;
+    try {
+      const parsed = new URL(value, window.location.href);
+      return ['http:', 'https:'].includes(parsed.protocol);
+    } catch { return false; }
+  };
+  if (!validImageUrl(avatarUrl) || !validImageUrl(bannerUrl)) {
+    if (msg) msg.textContent = 'La URL de la foto o del banner no es válida. Usá una dirección http o https.';
+    showToast('Revisá las direcciones de las imágenes.');
+    return;
+  }
+
+  const previous = { name: prof.name, bio: prof.bio, avatarUrl: prof.avatarUrl, bannerUrl: prof.bannerUrl };
+  prof.name = name;
+  prof.emoji = '🦇';
+  prof.bio = bio;
+  if (avatarUrl) prof.avatarUrl = avatarUrl;
+  if (bannerUrl) prof.bannerUrl = bannerUrl;
+
+  if (saveButton) saveButton.disabled = true;
+  try {
+    localStorage.setItem(PROFILE_STORE_KEY, JSON.stringify(profileStore));
+    localStorage.setItem('vevoProfileSaved', '1');
+  } catch (error) {
+    Object.assign(prof, previous);
+    if (msg) msg.textContent = 'No se pudo guardar en este navegador. Liberá espacio o quitá una imagen muy pesada e intentá de nuevo.';
+    console.error('[ThezVEVO] No se pudo guardar el perfil:', error);
+    if (saveButton) saveButton.disabled = false;
+    return;
+  }
+
+  isEditingProfile = false;
+  profileViewTab = 'main';
+  // Desbloquear primero, para que un fallo visual no deje bloqueados los minijuegos.
+  updateArcadeLockUI();
+  try { renderProfileUI(); }
+  catch (error) { console.error('[ThezVEVO] Error al actualizar la vista del perfil:', error); }
+  if (saveButton) saveButton.disabled = false;
+  const success = `Perfil "${formatVevoName(prof.name)}" guardado. ¡Ya podés jugar en el Arcade!`;
+  if (msg) msg.textContent = success;
+  showToast('✅ ' + success);
+  try { sfx('win'); } catch {}
+  window.dispatchEvent(new CustomEvent('vevo:profile-saved', { detail: { name: prof.name } }));
 }
 
 const DEFAULT_PROFILE_STORE = {
@@ -627,7 +689,13 @@ function formatVevoName(rawName) {
 }
 
 function saveProfileStore() {
-  try { localStorage.setItem(PROFILE_STORE_KEY, JSON.stringify(profileStore)); } catch {}
+  try {
+    localStorage.setItem(PROFILE_STORE_KEY, JSON.stringify(profileStore));
+    return true;
+  } catch (error) {
+    console.error('[ThezVEVO] No se pudo persistir el perfil:', error);
+    return false;
+  }
 }
 
 function claimUnlockedTrophyRewards(prof) {
@@ -677,6 +745,8 @@ function syncActiveProfileProgress(deferRender = false) {
     prismaBest: Math.max(prof.stats?.prismaBest || 0, Number(localStorage.getItem('vevoNew-prismaBest') || 0)),
     prismaLines: Math.max(prof.stats?.prismaLines || 0, Number(localStorage.getItem('vevoNew-prismaLines') || 0)),
     prismaMulti: Math.max(prof.stats?.prismaMulti || 0, Number(localStorage.getItem('vevoNew-prismaMulti') || 0)),
+    flappyBest: Math.max(prof.stats?.flappyBest || 0, Number(localStorage.getItem('vevoCasino-flappyBest') || 0)),
+    crossyBest: Math.max(prof.stats?.crossyBest || 0, Number(localStorage.getItem('vevoCasino-crossyBest') || 0)),
     uniqueCards,
     globalScore: Math.max(prof.stats?.globalScore || 0, globalScore)
   };
@@ -903,24 +973,10 @@ if ($('#profileBannerUrl')) {
   };
 }
 
+// Un único manejador centralizado evita que el formulario guarde dos veces
+// y que el bloqueo del Arcade quede desincronizado.
 if ($('#profileForm')) {
-  $('#profileForm').onsubmit = e => {
-    e.preventDefault();
-    const prof = getActiveProfile();
-    prof.name = ($('#profileNameInput').value || '').trim() || 'Invitado';
-    prof.emoji = '🦇';
-    prof.bio = ($('#profileBioInput').value || '').trim();
-    const avUrl = ($('#profileAvatarUrl').value || '').trim();
-    const bnUrl = ($('#profileBannerUrl').value || '').trim();
-    if (avUrl) prof.avatarUrl = avUrl;
-    if (bnUrl) prof.bannerUrl = bnUrl;
-    saveProfileStore();
-    localStorage.setItem('vevoProfileSaved', '1');
-    isEditingProfile = false;
-    renderProfileUI();
-    sfx('win');
-    if ($('#profileMsg')) $('#profileMsg').textContent = `Perfil "${formatVevoName(prof.name)}" guardado.`;
-  };
+  $('#profileForm').addEventListener('submit', handleProfileSubmit);
 }
 
 if ($('#editProfileBtn')) {

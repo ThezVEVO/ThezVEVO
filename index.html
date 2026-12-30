@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="expansion-beta.css">
 <link rel="stylesheet" href="arcade-expansion.css?v=4">
+<link rel="stylesheet" href="casino-games.css?v=3">
 <link rel="stylesheet" href="vevo-visual-refresh.css?v=9">
 <link rel="stylesheet" href="profile-v7.css?v=18">
 <link rel="stylesheet" href="vevo-v9-polish.css?v=15">
@@ -197,7 +198,7 @@
           </div>
 
           <div class="profile-grid" id="profileGrid">
-            <form class="profile-panel profile-form" id="profileForm">
+            <form class="profile-panel profile-form" id="profileForm" novalidate>
               <div class="mono">EDITAR PERFIL</div>
               <div class="field-row">
                 <div class="field">
@@ -244,7 +245,7 @@
               </div>
 
               <div class="actions" style="margin-top:4px">
-                <button class="btn primary" type="submit">Guardar perfil</button>
+                <button class="btn primary" id="saveProfileBtn" type="submit">Guardar perfil</button>
                 <button class="btn" type="button" id="cancelEditBtn" style="display:none">Cancelar</button>
                 <button class="btn" type="button" id="clearMediaBtn">Limpiar foto/banner</button>
               </div>
@@ -377,6 +378,10 @@
             <button class="arcade-tab" data-tab="orbit">06 · Órbita VEVO</button>
             <button class="arcade-tab" data-tab="prisma">07 · TETRIS</button>
             <button class="arcade-tab" data-tab="abyss">08 · Caída Abisal</button>
+            <button class="arcade-tab" data-tab="blackjack">09 · Black Jack</button>
+            <button class="arcade-tab" data-tab="mines">10 · Busca Minas</button>
+            <button class="arcade-tab" data-tab="flappy">11 · Flappy Bird</button>
+            <button class="arcade-tab" data-tab="crossy">12 · Crossy Road</button>
           </div>
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
             <button class="arcade-battlepass-btn" id="openMissionsHubArcade" type="button" aria-haspopup="dialog" aria-controls="missionsHub">✦ PASE VEVO</button>
@@ -543,6 +548,119 @@
             </div>
           </div>
         </div>
+
+        <!-- 09. BLACK JACK -->
+        <div class="game-room vevo-new-room" id="room-blackjack">
+          <div class="extra-game-layout vevo-new-layout">
+            <div class="vevo-new-stage casino-stage blackjack-stage">
+              <div class="casino-table-label"><span>VEVO CASINO</span><b>BLACK JACK · 21</b><span id="blackjackRoundLabel">MESA ABIERTA</span></div>
+              <section class="casino-hand" aria-label="Mano del crupier"><div class="casino-hand-head"><strong>CRUPIER</strong><span id="blackjackDealerValue">—</span></div><div class="casino-cards" id="blackjackDealerCards"></div></section>
+              <div class="casino-table-divider"><span>◆</span></div>
+              <section class="casino-hand" aria-label="Tu mano"><div class="casino-hand-head"><strong>TU MANO</strong><span id="blackjackPlayerValue">—</span></div><div class="casino-cards" id="blackjackPlayerCards"></div></section>
+              <div class="casino-round-message" id="blackjackMessage" role="status" aria-live="polite">Repartí una mano para comenzar. Acercate a 21 sin pasarte.</div>
+            </div>
+            <div class="game-info">
+              <div class="mono">CARTAS · ESTRATEGIA</div><h3>Black Jack VEVO</h3>
+              <p>Jugá contra el crupier. Pedí cartas para acercarte a 21 o plantate para que juegue la banca. El As vale 1 u 11; las figuras valen 10.</p>
+              <div class="stat-row vevo-new-stats"><div class="stat-box"><span class="mono">VICTORIAS</span><strong id="blackjackWins">0</strong></div><div class="stat-box"><span class="mono">MEJOR RACHA</span><strong id="blackjackStreak">0</strong></div></div>
+              <div class="vevo-live-reward"><div><span class="mono">RECOMPENSAS</span><small id="blackjackReward">Ganás puntos y fichas por cada mano.</small></div><strong id="blackjackEarned">+0</strong></div>
+              <div class="vevo-game-actions casino-action-grid"><button class="btn primary" id="blackjackDeal" type="button">REPARTIR MANO</button><button class="btn" id="blackjackHit" type="button" disabled>PEDIR CARTA</button><button class="btn" id="blackjackStand" type="button" disabled>PLANTARSE</button></div>
+              <small class="vevo-game-help">No se apuesta dinero real: las partidas usan únicamente el sistema de fichas y puntos de la página.</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- 10. BUSCA MINAS -->
+        <div class="game-room vevo-new-room" id="room-mines">
+          <div class="extra-game-layout vevo-new-layout">
+            <div class="vevo-new-stage mines-stage">
+              <div class="mines-topline"><div><span class="mono">CAMPO DE JUEGO</span><strong id="minesCounter">10 MINAS</strong></div><div class="mines-status" id="minesStatus">Buscá las casillas seguras.</div></div>
+              <div class="mines-board" id="minesBoard" role="grid" aria-label="Tablero de Busca Minas"></div>
+              <div class="mines-board-footer"><span id="minesRevealed">0 / 71 SEGURAS</span><span>9 × 9 · DIFICULTAD CLÁSICA</span></div>
+            </div>
+            <div class="game-info">
+              <div class="mono">LÓGICA · DEDUCCIÓN</div><h3>Busca Minas VEVO</h3>
+              <p>Revelá las casillas sin minas. Los números indican cuántas minas hay alrededor. Activá marcar para colocar banderas y despejá todo el campo sin explotar.</p>
+              <div class="stat-row vevo-new-stats"><div class="stat-box"><span class="mono">CAMPOS LIMPIOS</span><strong id="minesWins">0</strong></div><div class="stat-box"><span class="mono">RÉCORD SEGURO</span><strong id="minesBest">0</strong></div></div>
+              <div class="vevo-live-reward"><div><span class="mono">RECOMPENSAS</span><small id="minesReward">Cada casilla segura suma progreso.</small></div><strong id="minesEarned">+0</strong></div>
+              <div class="vevo-game-actions casino-action-grid"><button class="btn primary" id="minesNew" type="button">NUEVO CAMPO</button><button class="btn" id="minesFlag" type="button" aria-pressed="false">⚑ MARCAR: NO</button></div>
+              <small class="vevo-game-help">Consejo: el primer clic siempre es seguro. En celular podés alternar marcar antes de tocar una casilla.</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- 11. FLAPPY BIRD -->
+        <div class="game-room vevo-new-room" id="room-flappy">
+          <div class="extra-game-layout vevo-new-layout flappy-layout">
+            <div class="vevo-new-stage flappy-stage">
+              <div class="flappy-topline"><strong>FLAPPY BIRD <span>VEVO</span></strong><small>UN TOQUE · UN VUELO</small></div>
+              <canvas id="flappyCanvas" width="480" height="520" tabindex="0" aria-label="Flappy Bird VEVO. Tocá, hacé clic o presioná espacio para volar"></canvas>
+              <div class="flappy-mobile-hint">TOCÁ EL ESCENARIO O PRESIONÁ ESPACIO PARA ALETEAR</div>
+            </div>
+            <div class="game-info">
+              <div class="mono">PRECISIÓN · REFLEJOS</div><h3>Flappy Bird VEVO</h3>
+              <p>Mantené al pájaro en el aire con pequeños aleteos y atravesá los huecos entre las tuberías. Cada par de tuberías superado suma puntos.</p>
+              <div class="stat-row vevo-new-stats"><div class="stat-box"><span class="mono">TUBERÍAS</span><strong id="flappyScore">0</strong></div><div class="stat-box"><span class="mono">RÉCORD</span><strong id="flappyBest">0</strong></div></div>
+              <div class="vevo-live-reward"><div><span class="mono">RECOMPENSAS</span><small id="flappyReward">Superá tuberías para ganar puntos y fichas.</small></div><strong id="flappyEarned">+0</strong></div>
+              <div class="vevo-game-actions"><button class="btn primary" id="flappyStart" type="button">EMPEZAR A VOLAR</button></div>
+              <div class="game-msg" id="flappyMsg" role="status" aria-live="polite">Tocá empezar y aleteá para evitar las tuberías.</div>
+              <small class="vevo-game-help">Controles: clic, toque o barra espaciadora. El juego se pausa automáticamente cuando cambiás de minijuego.</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- 12. CROSSY ROAD -->
+        <div class="game-room vevo-new-room" id="room-crossy">
+          <div class="extra-game-layout vevo-new-layout crossy-layout">
+            <div class="vevo-new-stage crossy-stage">
+              <div class="crossy-brandbar"><strong>🐔 CHICKEN ROAD</strong><span id="crossyStatusBadge">LISTO PARA CRUZAR</span><span class="crossy-mini-record">RÉCORD <b id="crossyBestTop">0</b></span></div>
+              <canvas id="crossyCanvas" width="960" height="400" tabindex="0" aria-label="Crossy Road VEVO: ayudá al pollo a cruzar la carretera"></canvas>
+            </div>
+            <div class="game-info crossy-panel">
+              <div class="crossy-stats-row">
+                <div class="stat-box"><span class="mono">CARRILES CRUZADOS</span><strong id="crossyScore">0</strong></div>
+                <div class="stat-box"><span class="mono">RÉCORD</span><strong id="crossyBest">0</strong></div>
+                <div class="vevo-live-reward"><div><span class="mono">RECOMPENSAS</span><small id="crossyReward">Cada carril cruzado suma puntos y fichas.</small></div><strong id="crossyEarned">+0</strong></div>
+              </div>
+              <div class="crossy-control-panel">
+                <div class="crossy-difficulty-wrap"><span class="mono">DIFICULTAD</span><div class="crossy-difficulty" role="group" aria-label="Dificultad de Crossy Road"><button type="button" data-crossy-difficulty="easy" aria-pressed="true">FÁCIL</button><button type="button" data-crossy-difficulty="medium" aria-pressed="false">MEDIO</button><button type="button" data-crossy-difficulty="hard" aria-pressed="false">DIFÍCIL</button><button type="button" data-crossy-difficulty="hardcore" aria-pressed="false">HARDCORE</button></div></div>
+                <div class="crossy-pad" aria-label="Controles de la gallina"><button type="button" data-crossy-dir="up" aria-label="Mover hacia arriba">▲</button><button type="button" data-crossy-dir="left" aria-label="Retroceder">◀</button><button type="button" data-crossy-dir="down" aria-label="Mover hacia abajo">▼</button><button type="button" data-crossy-dir="right" aria-label="Cruzar al siguiente carril">▶</button></div>
+                <button class="btn primary crossy-play" id="crossyStart" type="button">JUGAR</button>
+              </div>
+              <div class="game-msg" id="crossyMsg" role="status" aria-live="polite">Elegí la dificultad y ayudá al pollo a cruzar sin que lo atropellen.</div>
+              <small class="vevo-game-help">Avanzá con → / D, esquivá con ↑ / ↓ y retrocedé con ← / A. También podés deslizar sobre el camino o usar los controles táctiles.</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- RANKING GLOBAL ANÓNIMO -->
+        <section class="vevo-global-ranking" id="vevoGlobalRanking" aria-labelledby="vevoRankingTitle">
+          <div class="vevo-ranking-heading">
+            <div>
+              <div class="mono">COMPETENCIA · COMUNIDAD VEVO</div>
+              <h3 id="vevoRankingTitle">Ranking <span>global VEVO</span></h3>
+              <p>Compará tus mejores marcas con las de otros perfiles. No hace falta iniciar sesión.</p>
+            </div>
+            <div class="vevo-ranking-controls">
+              <label for="vevoRankingGame">CATEGORÍA</label>
+              <select id="vevoRankingGame">
+                <option value="overall">General</option>
+                <option value="crossy">Chicken Road</option>
+                <option value="flappy">Flappy Bird</option>
+                <option value="blackjack">Black Jack</option>
+                <option value="mines">Busca Minas</option>
+              </select>
+              <button class="btn" id="vevoRankingRefresh" type="button">ACTUALIZAR</button>
+            </div>
+          </div>
+          <div class="vevo-ranking-meta">
+            <span id="vevoRankingIdentity">Perfil local · ID anónimo</span>
+            <span id="vevoRankingStatus" data-state="pending" role="status" aria-live="polite">Preparando ranking…</span>
+          </div>
+          <ol class="vevo-ranking-list" id="vevoRankingList">
+            <li class="vevo-ranking-empty">El ranking aparecerá acá cuando conectes la base gratuita.</li>
+          </ol>
+        </section>
       </div>
     </div>
   </section>
@@ -676,15 +794,18 @@
      ===================================================================== -->
 <audio id="bgMusic" loop preload="none" src="assets/Zelda Twilight Princess - Malo Mart EXTENDED_320k.mp3"></audio>
 
-<script src="script.js?v=18"></script>
-<script src="missions.js?v=10"></script>
+<script src="script.js?v=20"></script>
+<script src="global-ranking-config.js?v=3"></script>
+<script src="global-ranking.js?v=3"></script>
+<script src="missions.js?v=11"></script>
 <script src="missions-hub.js"></script>
 <script src="expansion-beta.js?v=5"></script>
 <script src="arcade-live-rewards.js?v=6"></script>
 <script src="extra-games.js?v=5"></script>
 <script src="arcade-expansion.js?v=9"></script>
+<script src="casino-games.js?v=4"></script>
 <script src="arcade-polish.js" defer></script>
-<script src="arcade-control.js?v=11" defer></script>
+<script src="arcade-control.js?v=13" defer></script>
 <script src="developer-mode.js?v=10" defer></script>
 
 </body>

@@ -3,6 +3,9 @@
   'use strict';
   const HASH_KEY='vevoDevPinHashV1', SALT_KEY='vevoDevPinSaltV1', SESSION_KEY='vevoDevUnlockedSessionV1';
   const $=s=>document.querySelector(s);
+  const sessionGet=key=>{try{return sessionStorage.getItem(key)}catch{return null}};
+  const sessionSet=(key,value)=>{try{sessionStorage.setItem(key,value);return true}catch{return false}};
+  const sessionRemove=key=>{try{sessionStorage.removeItem(key)}catch{}};
   let opened=false;
   const panel=document.createElement('aside');
   panel.id='vevoDevDock';
@@ -53,7 +56,7 @@
       if(pin===null)return false;
       if(await hash(pin,salt)!==savedHash){notify('PIN incorrecto.');return false;}
     }
-    sessionStorage.setItem(SESSION_KEY,'1');return true;
+    sessionSet(SESSION_KEY,'1');return true;
   }
   function restorePosition(){
     try{const p=JSON.parse(localStorage.getItem('vevoDevPanelPositionV1')||'null');if(p&&Number.isFinite(p.left)&&Number.isFinite(p.top)){panel.style.left=`${Math.max(8,Math.min(innerWidth-panel.offsetWidth-8,p.left))}px`;panel.style.top=`${Math.max(8,Math.min(innerHeight-panel.offsetHeight-8,p.top))}px`;panel.style.right='auto';panel.style.bottom='auto';}}catch{}
@@ -86,7 +89,7 @@
   function coins(amount){const current=Math.max(0,Number(localStorage.getItem('vevoCoins')??50)||0);if(typeof window.setCoins==='function')window.setCoins(current+amount);else localStorage.setItem('vevoCoins',String(current+amount));}
   function doAction(action){
     if(action==='close'){close();return}
-    if(action==='lock'){sessionStorage.removeItem(SESSION_KEY);close();notify('Modo desarrollador bloqueado.');return}
+    if(action==='lock'){sessionRemove(SESSION_KEY);close();notify('Modo desarrollador bloqueado.');return}
     if(action.startsWith('coins-')){const n=Number(action.split('-')[1]);coins(n);notify(`+${n.toLocaleString('es-AR')} fichas agregadas.`);return}
     if(action.startsWith('thezos-')){const n=Number(action.split('-')[1]);if(typeof window.vevoSetThezos==='function')window.vevoSetThezos(Number(localStorage.getItem('vevoThezos')||0)+n);notify(`+${n.toLocaleString('es-AR')} THEZOS agregados.`);return}
     if(action==='score-10000'){window.addScore?.(10000);notify('Score de prueba agregado.');return}
@@ -102,15 +105,15 @@
       const keep=new Set([HASH_KEY,SALT_KEY,'vevoDevPanelPositionV1','vevoTheme','vevoMusicVolume','vevoSoundEnabled']);
       const remove=[];for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key&&!keep.has(key))remove.push(key)}
       remove.forEach(key=>localStorage.removeItem(key));
-      sessionStorage.removeItem(SESSION_KEY);notify('Todos los datos de usuario fueron borrados. Se recargará el sitio.');setTimeout(()=>location.reload(),650);return;
+      sessionRemove(SESSION_KEY);notify('Todos los datos de usuario fueron borrados. Se recargará el sitio.');setTimeout(()=>location.reload(),650);return;
     }
   }
   panel.addEventListener('click',e=>{const button=e.target.closest('[data-dev]');if(button)doAction(button.dataset.dev)});
   document.addEventListener('keydown',async e=>{
     if(!(e.ctrlKey&&e.altKey&&e.shiftKey&&e.key.toLowerCase()==='v'))return;
     e.preventDefault();
-    if(sessionStorage.getItem(SESSION_KEY)==='1'){if(opened)close();else open();return;}
+    if(sessionGet(SESSION_KEY)==='1'){if(opened)close();else open();return;}
     try{if(await authenticate())open()}catch(err){notify(err.message||'No se pudo validar el PIN.');}
   });
-  if(sessionStorage.getItem(SESSION_KEY)==='1')open();
+  if(sessionGet(SESSION_KEY)==='1')open();
 })();
