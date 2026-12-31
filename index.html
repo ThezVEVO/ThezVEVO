@@ -18,8 +18,42 @@
 <link rel="stylesheet" href="vevo-v9-polish.css?v=15">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 
-
-
+<style>
+  /* Native Banner de Adsterra: discreto, adaptable y sin reservar espacio excesivo. */
+  .thez-adsterra-slot {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 22px 0 26px;
+    padding: 12px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+  }
+  .thez-adsterra-slot-label {
+    display: block;
+    margin: 0 0 8px;
+    color: var(--muted);
+    font: 9px var(--mono);
+    letter-spacing: .12em;
+    text-align: right;
+  }
+  #container-b525c3d30f2ab157eb26f632ba1f61f0 {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+  }
+  #container-b525c3d30f2ab157eb26f632ba1f61f0 img,
+  #container-b525c3d30f2ab157eb26f632ba1f61f0 iframe {
+    max-width: 100%;
+  }
+  @media (max-width: 600px) {
+    .thez-adsterra-slot { margin: 18px 0 22px; padding: 9px; }
+  }
+</style>
 </head>
 <body>
 <div class="intro-splash" id="introSplash" aria-hidden="true">
@@ -759,6 +793,13 @@
         </div>
         <div id="shopHistoryList" class="game-msg" style="min-height:auto">Todavía no canjeaste premios en la tienda.</div>
       </div>
+
+      <!-- Adsterra Native Banner: una única ubicación, debajo del contenido de THEZOS. -->
+      <aside class="thez-adsterra-slot" aria-label="Publicidad">
+        <span class="thez-adsterra-slot-label">PUBLICIDAD</span>
+        <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/b525c3d30f2ab157eb26f632ba1f61f0"></script>
+        <div id="container-b525c3d30f2ab157eb26f632ba1f61f0"></div>
+      </aside>
 
       <div class="support-shop-divider">
         <span class="mono">UN EXTRA PARA MANTENER VIVA LA CUEVA</span>
