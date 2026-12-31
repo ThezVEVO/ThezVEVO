@@ -6,7 +6,7 @@ window.VEVO_SUPPORT_CONFIG = {
   supabaseUrl: 'https://jurxeklidwjgoybdhhzg.supabase.co',
   publishableKey: 'sb_publishable_H43GrgmDClJirdhq1914qw_TYlfTEWW',
  paypal: {
-    clientId: 'BAAnsz62gCrlDs2cYe7FyeIhwcNuOjfr4G7QPJDpRJjBPQDgV6WKwT5Ctaj1lFM7dLPCtRsmc5W9laemNk',
+    clientId: 'BAAESEY5jbywu3wvGBmmARr2uidl4Xv8NOIzoZzDmcZJXegiHYj5LvxrwZU_NuO-1_kj_1swzWPmTm2l6g',
     environment: 'live',
     currency: 'USD',
     tiers: {
