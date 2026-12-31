@@ -13,8 +13,8 @@
 <link rel="stylesheet" href="expansion-beta.css">
 <link rel="stylesheet" href="arcade-expansion.css?v=4">
 <link rel="stylesheet" href="casino-games.css?v=3">
-<link rel="stylesheet" href="vevo-visual-refresh.css?v=9">
-<link rel="stylesheet" href="profile-v7.css?v=18">
+<link rel="stylesheet" href="vevo-visual-refresh.css?v=11">
+<link rel="stylesheet" href="profile-v7.css?v=19">
 <link rel="stylesheet" href="vevo-v9-polish.css?v=15">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 
@@ -48,6 +48,7 @@
       <a href="#arcade">Arcade</a>
       <a href="#cartas">Cartas</a>
       <a href="#tienda">Tienda</a>
+      <a href="#apoya">Apoyá</a>
       <a href="#expansion-beta">Club VEVO</a>
 <a href="#redes">Redes</a>
     </nav>
@@ -156,6 +157,7 @@
               <div class="profile-meta">
                 <div class="mono" id="profileStatusBadge">PERFIL ÚNICO LOCAL</div>
                 <h3 style="font:700 30px var(--display);text-transform:uppercase;margin:2px 0 4px" id="profileDisplayName">Invitado VEVO</h3>
+                <span id="profileSupporterTag" class="profile-supporter-tag" hidden></span>
                 <p style="margin:0;font-size:13px;color:var(--muted);max-width:520px" id="profileDisplayBio">Sin descripción todavía. ¡Editá tu perfil abajo!</p>
                 <div class="profile-cosmetics-display" id="profileCosmeticsDisplay" aria-label="Cosméticos equipados"></div>
               </div>
@@ -750,12 +752,47 @@
 
       <div class="cards-grid" id="vevoShopGrid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))"></div>
 
-      <div class="profile-panel" style="margin-top:18px">
+      <div class="profile-panel shop-history-panel" style="margin-top:18px">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
           <div class="mono">HISTORIAL DE CANJES</div>
           <span class="mono" style="color:var(--gold)" id="shopRedeemedCount">0 premios</span>
         </div>
         <div id="shopHistoryList" class="game-msg" style="min-height:auto">Todavía no canjeaste premios en la tienda.</div>
+      </div>
+
+      <div class="support-shop-divider">
+        <span class="mono">UN EXTRA PARA MANTENER VIVA LA CUEVA</span>
+        <i></i>
+      </div>
+
+      <section class="vevo-support-section" id="apoya" aria-labelledby="vevoSupportHeading">
+        <div class="support-heading">
+          <div>
+            <div class="mono">THEZVEVO SUPPORTERS · APOYO VOLUNTARIO</div>
+            <h2 id="vevoSupportHeading">Apoyá la <span class="red">cueva.</span></h2>
+            <p>Si disfrutás del Arcade y querés ayudar a que ThezVEVO siga creciendo, elegí un nivel de apoyo. Desbloqueás ventajas de juego y cosméticos exclusivos sin convertir el ranking en una competencia de pago.</p>
+          </div>
+          <div class="support-no-renew"><span>✓</span> PAGO ÚNICO<br><small>30 días · sin débito automático</small></div>
+        </div>
+        <div class="support-promise-row" aria-label="Condiciones de las membresías">
+          <span><b>30 días</b> de ventajas</span>
+          <span><b>Renovación manual</b> cuando vos quieras</span>
+          <span><b>Cosméticos permanentes</b> en tu colección</span>
+          <span><b>Ranking justo</b> sin multiplicadores de puntuación</span>
+        </div>
+        <div id="vevoSupportStatus" class="vevo-support-status" aria-live="polite"></div>
+        <div id="vevoSupportGrid" class="vevo-support-grid"></div>
+        <p class="support-smallprint">Precios de referencia en USD. PayPal muestra los medios de pago y conversiones disponibles según el país y la cuenta. Las ventajas de fichas y XP duran 30 días; los cosméticos obtenidos quedan en tu inventario. Ningún multiplicador altera los puntajes competitivos del ranking.</p>
+      </section>
+
+      <section class="vevo-ad-rewards-panel" id="vevoAdRewardsPanel" hidden>
+        <div><div class="mono">RECOMPENSAS OPCIONALES</div><h3>Fragmentos de la señal</h3><p>Cuando los anuncios bonificados estén habilitados, podés elegir ver uno para conseguir fragmentos no transferibles y canjear cosméticos digitales de ThezVEVO. Nunca se reproduce durante una partida.</p></div>
+        <div class="ad-fragment-wallet"><strong id="vevoAdFragments">0</strong><small>FRAGMENTOS</small><button class="btn" id="vevoRewardedAdBtn" type="button" hidden>Ver anuncio · +10</button></div>
+        <div class="support-fragment-grid" id="vevoFragmentRewards"></div>
+      </section>
+
+      <div id="vevoAdBanner" class="vevo-ad-slot" hidden aria-label="Espacio publicitario">
+        <span class="vevo-ad-label">PUBLICIDAD</span>
       </div>
     </div>
   </section>
@@ -783,6 +820,7 @@
   <div class="wrap footer-row">
     <div class="brand">THEZ<span>VEVO</span></div>
     <div class="mono">© 2026 THEZVEVO · MADE FOR THE VEVO'S CLUB</div>
+    <div class="mono" style="display:flex;gap:14px;flex-wrap:wrap"><a href="privacidad.html">Privacidad</a><a href="terminos-apoyo.html">Apoyo y pagos</a></div>
   </div>
 </footer>
 <div class="vevo-toast" id="vevoToast" role="status" aria-live="polite"></div>
@@ -797,7 +835,10 @@
 <script src="script.js?v=20"></script>
 <script src="global-ranking-config.js?v=3"></script>
 <script src="global-ranking.js?v=3"></script>
-<script src="missions.js?v=11"></script>
+<script src="missions.js?v=13"></script>
+<script src="supporter-config.js?v=2"></script>
+<script src="supporter-store.js?v=3"></script>
+<script src="vevo-ads.js?v=3"></script>
 <script src="missions-hub.js"></script>
 <script src="expansion-beta.js?v=5"></script>
 <script src="arcade-live-rewards.js?v=6"></script>
@@ -806,7 +847,7 @@
 <script src="casino-games.js?v=4"></script>
 <script src="arcade-polish.js" defer></script>
 <script src="arcade-control.js?v=13" defer></script>
-<script src="developer-mode.js?v=10" defer></script>
+<script src="developer-mode.js?v=12" defer></script>
 
 </body>
 </html>

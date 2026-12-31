@@ -14,7 +14,7 @@ if(state.pass.season!==SEASON.id)state.pass={season:SEASON.id,xp:0,claimed:[]};
 for(const t of ['daily','weekly']){state[t].claimed=Array.isArray(state[t].claimed)?state[t].claimed:[];}
 state.daily.gameIds=Array.isArray(state.daily.gameIds)?state.daily.gameIds:[];state.daily.casinoProgress=state.daily.casinoProgress&&typeof state.daily.casinoProgress==='object'?state.daily.casinoProgress:{};state.weekly.casinoProgress=state.weekly.casinoProgress&&typeof state.weekly.casinoProgress==='object'?state.weekly.casinoProgress:{};state.weekly.activeDays=Array.isArray(state.weekly.activeDays)?state.weekly.activeDays:[];state.weekly.newCards=Array.isArray(state.weekly.newCards)?state.weekly.newCards:[];state.weekly.gameKeys=Array.isArray(state.weekly.gameKeys)?state.weekly.gameKeys:[];
 const save=()=>localStorage.setItem(KEY,JSON.stringify(state));
-let inventoryFilter = ['all','frame','title','decoration','badge'].includes(localStorage.getItem('thezInventoryFilter')) ? localStorage.getItem('thezInventoryFilter') : 'all';
+let inventoryFilter = ['all','frame','banner','title','decoration','badge'].includes(localStorage.getItem('thezInventoryFilter')) ? localStorage.getItem('thezInventoryFilter') : 'all';
 const balance=()=>Math.max(0,Number(localStorage.getItem('vevoCoins')??50)||0);
 function periods(){const d=dayKey(),w=weekKey();if(state.daily.period!==d)state.daily={...fresh().daily,period:d};if(state.weekly.period!==w)state.weekly={...fresh().weekly,period:w,baseline:owned()};save()}
 function active(){const d=dayKey();if(!state.weekly.activeDays.includes(d))state.weekly.activeDays.push(d)}
@@ -103,7 +103,7 @@ function grantPassBadges(){
  for(const b of PASS_BADGES){if(level>=b.level&&!items.some(x=>x.id===b.id)){items.push({id:b.id,kind:'badge',name:b.name,rarity:b.rarity,image:b.image,source:SEASON.id});changed=true}}
  if(changed)setInventory(items);
 }
-function badgeImage(x,cls=''){return x?.kind==='badge'&&/^badge-\d{2}\.(?:png|webp)$/.test(x.image||'')?`<img class="${cls}" src="assets/badges/${x.image}" alt="${safe(x.name)}" loading="lazy" decoding="async">`:''}
+function badgeImage(x,cls=''){const ok=x?.kind==='badge'&&/^(?:badge-\d{2}\.(?:png|webp)|supporter-(?:normal|elite|supreme)\.svg)$/.test(x.image||'');const src=String(x?.image||'').startsWith('supporter-')?`assets/supporters/${x.image}`:`assets/badges/${x.image}`;return ok?`<img class="${cls}" src="${src}" alt="${safe(x.name)}" loading="lazy" decoding="async">`:''}
 function migrateInventory(){const items=inventory();let old=[];try{old=JSON.parse(localStorage.getItem('thezBattlePassCosmetics')||'[]')}catch{}old.forEach(x=>{if(!items.some(y=>y.name===x.name))items.push({id:'legacy-'+x.name,kind:x.kind,name:x.name,rarity:x.kind==='frame'?'rare':'common',source:'legacy'})});if(items.length)setInventory(items)}
 function equipped(){
  let eq={};try{eq=JSON.parse(localStorage.getItem('thezEquippedCosmetics')||'{}')||{}}catch{eq={}}
@@ -112,7 +112,7 @@ function equipped(){
  const items=inventory();
  eq.titles=[...new Set(eq.titles)].filter(id=>items.some(x=>x.id===id&&x.kind==='title'));
  eq.badges=[...new Set(eq.badges)].filter(id=>items.some(x=>x.id===id&&x.kind==='badge')).slice(0,5);
- for(const kind of ['frame','decoration'])if(eq[kind]&&!items.some(x=>x.id===eq[kind]&&x.kind===kind))delete eq[kind];
+ for(const kind of ['frame','decoration','banner'])if(eq[kind]&&!items.some(x=>x.id===eq[kind]&&x.kind===kind))delete eq[kind];
  return eq;
 }
 function saveEquipped(eq){localStorage.setItem('thezEquippedCosmetics',JSON.stringify(eq))}
@@ -133,6 +133,9 @@ function equip(id,kind){
 function frameStyleFor(frame){
  const name=String(frame?.name||'').toLowerCase(),id=String(frame?.id||'').toLowerCase();
  if(id.includes('easter-egg'))return 'easter-cryptic';
+ if(id.includes('supporter-normal'))return 'supporter-normal';
+ if(id.includes('supporter-elite'))return 'supporter-elite';
+ if(id.includes('supporter-supreme'))return 'supporter-supreme';
  if(name.includes('astrolabio'))return 'astrolabe';
  if(name.includes('obsidiana'))return 'obsidian';
  if(name.includes('sangre lunar'))return 'blood-moon';
@@ -171,15 +174,16 @@ function decorationMark(item){
 }
 function rarityLabel(r){return ({common:'COMÚN',rare:'RARO',epic:'ÉPICO',legendary:'LEGENDARIO',mythic:'MÍTICO'})[r]||String(r||'COMÚN').toUpperCase()}
 function applyCosmetics(){
- const items=inventory(),eq=equipped(),avatar=$('#profileAvatar');
+ const items=inventory(),eq=equipped(),avatar=$('#profileAvatar'),banner=items.find(x=>x.id===eq.banner);
  const frame=items.find(x=>x.id===eq.frame),titles=(eq.titles||[]).map(id=>items.find(x=>x.id===id)).filter(Boolean),dec=items.find(x=>x.id===eq.decoration),badges=(eq.badges||[]).map(id=>items.find(x=>x.id===id&&x.kind==='badge')).filter(Boolean);
+ const bannerEl=$('#profileBanner');if(bannerEl){if(banner){bannerEl.dataset.supporterBanner=String(banner.id||'').replace(/[^a-z0-9_-]/gi,'');bannerEl.title=`Fondo equipado: ${banner.name}`;}else{delete bannerEl.dataset.supporterBanner;bannerEl.title='Banner de perfil';}}
  if(avatar){
   avatar.classList.remove('cosmetic-frame-common','cosmetic-frame-rare','cosmetic-frame-epic','cosmetic-frame-legendary');
   if(frame){const hue=frameHue(frame);avatar.classList.add(`cosmetic-frame-${frame.rarity||'common'}`);avatar.dataset.frameStyle=frameStyleFor(frame);avatar.dataset.frameId=String(frame.id||'').replace(/[^a-z0-9_-]/gi,'');avatar.style.setProperty('--frame-hue',`${hue}deg`);avatar.style.setProperty('--frame-duration',`${4+(hue%9)*.37}s`);}
   else{delete avatar.dataset.frameStyle;delete avatar.dataset.frameId;avatar.style.removeProperty('--frame-hue');avatar.style.removeProperty('--frame-duration')}
   avatar.title=frame?`Marco equipado: ${frame.name}`:'Sin marco equipado';
   const old=$('#profileDecoration');if(old)old.remove();
-  if(dec){const el=document.createElement('span');el.id='profileDecoration';el.className=`profile-decoration rarity-${safe(dec.rarity||'common')}`;el.dataset.decorationId=String(dec.id||'').replace(/[^a-z0-9_-]/gi,'');el.textContent=decorationMark(dec);el.title=`Adorno: ${dec.name}`;avatar.append(el)}
+  if(dec){const decoId=String(dec.id||'').replace(/[^a-z0-9_-]/gi,'');avatar.dataset.decorationId=decoId;const el=document.createElement('span');el.id='profileDecoration';el.className=`profile-decoration rarity-${safe(dec.rarity||'common')}`;el.dataset.decorationId=decoId;el.textContent=decorationMark(dec);el.title=`Adorno: ${dec.name}`;avatar.append(el)}else{delete avatar.dataset.decorationId}
  }
  const badgeShelf=$('#profileBannerBadges');
  if(badgeShelf){
@@ -210,14 +214,14 @@ if(localStorage.getItem('vevoAvatarSecretClaimed')==='true')grantEasterEggCosmet
 window.vevoGrantEasterEggCosmetics=grantEasterEggCosmetics;
 function renderInventory(){
  const root=$('#cosmeticInventory');if(!root)return;
- const items=inventory(),eq=equipped(),tabs=[['all','Todo'],['frame','Marcos'],['title','Títulos'],['decoration','Adornos'],['badge','Insignias']];
+ const items=inventory(),eq=equipped(),tabs=[['all','Todo'],['frame','Marcos'],['banner','Fondos'],['title','Títulos'],['decoration','Adornos'],['badge','Insignias']];
  const shown=inventoryFilter==='all'?items:items.filter(x=>x.kind===inventoryFilter);
- const labels={frame:'MARCO',title:'TÍTULO',decoration:'ADORNO',badge:'INSIGNIA'};
+ const labels={frame:'MARCO',banner:'FONDO',title:'TÍTULO',decoration:'ADORNO',badge:'INSIGNIA'};
  root.innerHTML=`<div class="inventory-head"><div><span class="mono">INVENTARIO VEVO</span><h3>Tu vitrina de recompensas</h3></div><span>${items.length} objetos · ${(eq.badges||[]).length}/5 insignias en banner</span></div>
  <div class="inventory-tabs" role="tablist" aria-label="Filtrar inventario">${tabs.map(([id,label])=>`<button class="btn ${inventoryFilter===id?'active':''}" data-inv-filter="${id}" role="tab" aria-selected="${inventoryFilter===id}">${label}</button>`).join('')}</div>
  <div class="inventory-grid">${shown.length?shown.map(x=>{
   const equippedNow=x.kind==='title'?(eq.titles||[]).includes(x.id):x.kind==='badge'?(eq.badges||[]).includes(x.id):eq[x.kind]===x.id;
-  const preview=x.kind==='badge'?(badgeImage(x,'inventory-badge-art')||`<span>${safe(x.icon||'✦')}</span>`):x.kind==='frame'?`<span class="frame-preview frame-preview-${frameStyleFor(x)}" style="--frame-hue:${frameHue(x)}deg"></span>`:x.kind==='title'?'<span class="inventory-title-mark">♛</span>':`<span class="decoration-preview">${safe(decorationMark(x))}</span>`;
+  const preview=x.kind==='badge'?(badgeImage(x,'inventory-badge-art')||`<span>${safe(x.icon||'✦')}</span>`):x.kind==='frame'?`<span class="frame-preview frame-preview-${frameStyleFor(x)}" style="--frame-hue:${frameHue(x)}deg"></span>`:x.kind==='title'?'<span class="inventory-title-mark">♛</span>':x.kind==='banner'?`<span class="banner-preview banner-preview-${safe(String(x.id||'').replace(/[^a-z0-9_-]/gi,''))}"></span>`:`<span class="decoration-preview">${safe(decorationMark(x))}</span>`;
   const expiry=x.expiresAt?`<small class="inventory-expiry">TEMPORAL · ${Math.max(1,Math.ceil((Number(x.expiresAt)-Date.now())/3600000))} H RESTANTES</small>`:'';
   const actionLabel=equippedNow?'SACAR':x.kind==='title'?'EQUIPAR TÍTULO':x.kind==='badge'?(eq.badges.length>=5?'LÍMITE 5':'EXHIBIR EN BANNER'):`EQUIPAR ${labels[x.kind]||'OBJETO'}`;
   return `<article class="inventory-item rarity-${safe(x.rarity||'common')} ${equippedNow?'is-equipped':''}" data-kind="${safe(x.kind)}"><span class="rarity-label">${rarityLabel(x.rarity)}</span><div class="inventory-preview">${preview}</div><b>${safe(x.name)}</b><small>${labels[x.kind]||safe(x.kind)}</small>${expiry}<button class="btn ${equippedNow?'primary':''}" data-equip="${safe(x.id)}" data-kind="${safe(x.kind)}" ${!equippedNow&&x.kind==='badge'&&eq.badges.length>=5?'disabled':''}>${actionLabel}</button>${equippedNow?'<span class="inventory-equipped-state">✓ EN TU PERFIL</span>':''}</article>`;
@@ -227,7 +231,7 @@ function renderPass(){const xp=state.pass.xp,claimed=state.pass.claimed,level=Ma
 function renderMissions(){const d=$('#dailyMissionList'),w=$('#weeklyMissionList');if(d)d.innerHTML=daily.map(m=>missionHTML('daily',m)).join('');if(w)w.innerHTML=weekly.map(m=>missionHTML('weekly',m)).join('');const c=$('#missionsCoinBalance');if(c)c.textContent=balance().toLocaleString('es-AR')}
 function render(){renderMissions();renderPass();renderInventory();applyCosmetics()}
 function toast(s){if(typeof window.showToast==='function')window.showToast(s);else console.info(s)}
-function awardXP(n){state.pass.xp=Math.min(SEASON.maxLevel*SEASON.xpPerLevel,state.pass.xp+Math.max(0,n));grantPassBadges();save()}
+function awardXP(n){const base=Math.max(0,Number(n)||0),mult=Math.max(1,Number(window.vevoSupportStore?.getPassXpMultiplier?.()||1));state.pass.xp=Math.min(SEASON.maxLevel*SEASON.xpPerLevel,state.pass.xp+Math.round(base*mult));grantPassBadges();save()}
 function claim(type,id){const m=(type==='daily'?daily:weekly).find(x=>x.id===id);if(!m||progress(m)<m.goal||state[type].claimed.includes(id))return;state[type].claimed.push(id);awardXP(type==='daily'?80:220);const n=balance()+m.reward;if(typeof window.setCoins==='function')window.setCoins(n);else localStorage.setItem('vevoCoins',String(n));save();render();toast(`Misión completada: +${m.reward} fichas y ${type==='daily'?80:220} XP para el pase.`)}
 function claimTier(i){const r=rewards[i];if(!r||state.pass.xp<r.xp||state.pass.claimed.includes(i))return;state.pass.claimed.push(i);if(r.kind==='coins'){const n=balance()+r.amount;if(typeof window.setCoins==='function')window.setCoins(n);else localStorage.setItem('vevoCoins',String(n))}else{const items=inventory();items.push({id:`${SEASON.id}-${i+1}`,kind:r.kind,name:r.name,rarity:r.rarity||'common',source:SEASON.id,icon:r.icon||(r.kind==='decoration'?'◈':undefined)});setInventory(items)}save();render();toast(`¡Recompensa desbloqueada: ${r.name}!`)}
 function pull(count){periods();state.daily.pulls+=count;state.weekly.pulls+=count;const cur=owned(),base=new Set(state.weekly.baseline);state.weekly.newCards=cur.filter(x=>!base.has(x));save();renderMissions()}

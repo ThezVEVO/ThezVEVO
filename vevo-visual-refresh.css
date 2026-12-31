@@ -84,3 +84,116 @@ section .section-head h2{text-wrap:balance;}
 @media(prefers-reduced-motion:reduce){.vevo-dev-dock.is-open{animation:none}.profile-earned-insignia,.pass-insignia,.btn,.arcade-tab,.missions-hub-tab,.icon-btn,.inventory-item,.trophy-card,.mission-item,.pass-reward,.social-card{transition:none!important}}
 .profile-avatar{overflow:visible;}
 .profile-avatar>img{border-radius:inherit;overflow:hidden;}
+
+/* THEZVEVO · Supporters, pagos manuales y zonas publicitarias discretas. */
+.vevo-support-section{margin:34px 0 30px;padding:clamp(18px,3vw,30px);border:1px solid var(--line);border-radius:18px;background:radial-gradient(ellipse at 5% 0%,rgba(93,198,151,.09),transparent 38%),linear-gradient(150deg,color-mix(in srgb,var(--panel) 92%,#101d18),var(--panel2));}
+.support-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:20px;}
+.support-heading h2{margin:5px 0 7px;font:700 clamp(27px,4vw,42px) var(--display);text-transform:uppercase;}
+.support-heading p{max-width:720px;margin:0;color:var(--muted);font-size:13px;line-height:1.65;}
+.support-no-renew{flex:0 0 auto;padding:12px 15px;border:1px solid rgba(103,204,157,.35);border-radius:11px;color:#80ddb5;font:800 10px var(--mono);letter-spacing:.06em;line-height:1.6;background:rgba(70,171,124,.08);}
+.support-no-renew>span{display:inline-grid;place-items:center;width:18px;height:18px;margin-right:6px;border-radius:50%;background:#4a9e78;color:#07150f;}
+.support-no-renew small{color:var(--muted);font-size:9px;font-weight:500;letter-spacing:0;}
+.vevo-support-status{margin-bottom:15px;}
+.support-inactive-card,.support-active-card{display:flex;align-items:center;gap:12px;padding:12px 15px;border:1px solid var(--line);border-radius:11px;background:rgba(0,0,0,.12);font-size:12px;color:var(--muted);}
+.support-active-card{color:var(--text);border-color:currentColor;}
+.support-active-gem{font-size:24px;color:var(--green);}
+.support-active-card>div{display:flex;flex:1;flex-direction:column;gap:3px;}
+.support-active-card b{font:800 10px var(--mono);letter-spacing:.1em;}
+.support-active-card small{font-size:11px;color:var(--muted);}
+.support-active-card>strong{font:800 24px var(--display);}
+.support-tier-normal{--support-accent:#72d6a7;--support-glow:rgba(86,194,143,.13)}
+.support-tier-elite{--support-accent:#bd91ff;--support-glow:rgba(165,113,239,.16)}
+.support-tier-supreme{--support-accent:#edc567;--support-glow:rgba(222,166,65,.17)}
+.vevo-support-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch;}
+.support-tier-card{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;padding:20px 17px 16px;border:1px solid color-mix(in srgb,var(--support-accent) 43%,var(--line));border-radius:15px;background:radial-gradient(ellipse at 50% 0%,var(--support-glow),transparent 45%),linear-gradient(160deg,var(--panel2),color-mix(in srgb,var(--panel2) 88%,var(--support-accent)));box-shadow:inset 0 1px rgba(255,255,255,.035);text-align:center;}
+.support-tier-card.is-featured{transform:translateY(-5px);border-width:2px;box-shadow:0 12px 34px rgba(0,0,0,.2),0 0 28px var(--support-glow);}
+.support-tier-art{width:82px;height:82px;margin-bottom:8px;filter:drop-shadow(0 7px 13px rgba(0,0,0,.32));}
+.support-tier-art img{width:100%;height:100%;object-fit:contain;}
+.support-tier-kicker{font:700 8px var(--mono);letter-spacing:.17em;color:var(--muted);}
+.support-tier-card h3{margin:4px 0 2px;font:800 24px var(--display);letter-spacing:.04em;color:var(--support-accent);}
+.support-tier-price{margin-top:5px;font:800 clamp(35px,4vw,46px) var(--display);letter-spacing:-.04em;color:var(--text);}
+.support-tier-price span{font:700 13px var(--mono);vertical-align:middle;margin-right:4px;color:var(--muted);letter-spacing:0;}
+.support-tier-term{font-size:9px;color:var(--muted);}
+.support-tier-multiplier{margin:14px 0 9px;padding:7px 17px;border:1px solid color-mix(in srgb,var(--support-accent) 55%,transparent);border-radius:999px;background:var(--support-glow);font:800 24px var(--display);color:var(--support-accent);}
+.support-tier-multiplier small{font:800 8px var(--mono);letter-spacing:.14em;}
+.support-tier-card ul{width:100%;display:grid;gap:8px;margin:10px 0 14px;padding:0;list-style:none;text-align:left;}
+.support-tier-card li{position:relative;padding-left:20px;color:var(--text);font-size:10px;line-height:1.45;}
+.support-tier-card li::before{content:'✦';position:absolute;left:0;top:0;color:var(--support-accent);}
+.support-cosmetic-preview{width:100%;margin-top:auto;padding:10px;border:1px solid var(--line);border-radius:9px;background:rgba(0,0,0,.13);text-align:left;}
+.support-cosmetic-preview span{display:block;margin-bottom:5px;font:700 8px var(--mono);letter-spacing:.1em;color:var(--support-accent);}
+.support-cosmetic-preview b{display:block;color:var(--muted);font-size:9px;line-height:1.5;font-weight:600;}
+.support-paypal-host{width:100%;min-height:44px;margin-top:13px;}
+.support-buy-placeholder{width:100%;min-height:42px;opacity:.8;cursor:not-allowed;}
+.support-paypal-host[aria-busy="true"]{opacity:.6;pointer-events:none;}
+.support-tier-foot{margin-top:9px;color:var(--muted);font-size:9px;line-height:1.45;}
+.support-smallprint{margin:13px 0 0;color:var(--muted);font-size:9px;line-height:1.55;}
+.vevo-ad-slot{max-width:100%;min-height:0;margin:22px auto;padding:8px;border:1px solid color-mix(in srgb,var(--line) 60%,transparent);border-radius:9px;background:rgba(0,0,0,.08);overflow:hidden;}
+.vevo-ad-slot[hidden],.vevo-ad-rewards-panel[hidden]{display:none!important;}
+.vevo-ad-label{margin:0 0 6px;text-align:center;color:var(--muted);font:700 8px var(--mono);letter-spacing:.16em;}
+.vevo-ad-rewards-panel{margin:22px 0;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;}
+.vevo-ad-rewards-panel h3{margin:4px 0;font:700 22px var(--display);}
+.vevo-ad-rewards-panel p{margin:0;color:var(--muted);font-size:11px;line-height:1.5;}
+.ad-fragment-wallet{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:120px;padding:10px;border:1px solid rgba(112,200,215,.3);border-radius:10px;background:rgba(80,170,190,.08);}
+.ad-fragment-wallet strong{font:800 30px var(--display);color:#8ed9e6;}
+.ad-fragment-wallet small{font:700 8px var(--mono);letter-spacing:.13em;color:var(--muted);}
+.ad-fragment-wallet button{margin-top:7px;font-size:9px;}
+.support-fragment-grid{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+.support-fragment-item{display:grid;justify-items:center;gap:5px;padding:10px;border:1px solid var(--line);border-radius:9px;background:rgba(0,0,0,.1);text-align:center;}
+.support-fragment-item>span{font-size:22px;color:#8ed9e6;}
+.support-fragment-item b{font-size:10px;}
+.support-fragment-item small{font:700 8px var(--mono);color:var(--muted);}
+.support-fragment-item button{min-height:32px;padding:5px 10px;font-size:9px;}
+.support-fragment-item button:disabled{opacity:.48;cursor:not-allowed;}
+.vevo-supporter-active .vevo-ad-slot,.vevo-supporter-active .vevo-ad-rewards-panel{display:none!important;}
+@media(max-width:850px){.vevo-support-grid{grid-template-columns:1fr;max-width:560px;margin-inline:auto}.support-tier-card.is-featured{transform:none}.support-heading{align-items:flex-start;flex-direction:column}.support-no-renew{align-self:flex-start}}
+@media(max-width:560px){.vevo-support-section{padding:15px}.support-tier-card{padding:17px 14px}.vevo-ad-rewards-panel{grid-template-columns:1fr}.ad-fragment-wallet{flex-direction:row;justify-content:flex-start;flex-wrap:wrap}.support-fragment-grid{grid-template-columns:1fr}.support-active-card{align-items:flex-start}.support-active-card>strong{font-size:20px}}
+@media(prefers-reduced-motion:reduce){.frame-preview-supporter-elite,.frame-preview-supporter-supreme{animation:none!important}}
+
+.support-recovery{display:grid;gap:7px;margin-top:9px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;background:rgba(0,0,0,.07);}
+.support-recovery>div{display:flex;gap:7px;}
+.support-recovery input{min-width:0;flex:1;padding:9px 11px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--text);font:11px var(--mono);}
+.support-recovery .btn{min-height:35px;padding:7px 11px;font-size:9px;}
+.support-recovery small{color:var(--muted);font-size:9px;line-height:1.45;}
+@media(max-width:560px){.support-recovery>div{flex-direction:column}.support-recovery .btn{width:100%}}
+
+/* THEZVEVO · Integración final de membresías bajo la tienda de THEZOS. */
+.support-shop-divider{display:flex;align-items:center;gap:16px;margin:44px 0 16px;padding-top:26px;border-top:1px solid var(--line);color:var(--muted)}
+.support-shop-divider span{flex:0 0 auto;font:700 9px var(--mono);letter-spacing:.16em}
+.support-shop-divider i{height:1px;flex:1;background:linear-gradient(90deg,var(--line),transparent)}
+.shop-history-panel{background:color-mix(in srgb,var(--panel) 92%,transparent);border-color:color-mix(in srgb,var(--line) 80%,transparent)}
+.vevo-support-section{position:relative;margin:0 0 24px;padding:clamp(20px,3vw,32px);border-color:color-mix(in srgb,var(--green) 22%,var(--line));background:radial-gradient(ellipse at 2% 0%,rgba(93,198,151,.12),transparent 40%),radial-gradient(ellipse at 100% 100%,rgba(170,108,226,.08),transparent 34%),linear-gradient(145deg,color-mix(in srgb,var(--panel) 96%,#13221b),var(--panel2));box-shadow:0 18px 42px rgba(0,0,0,.12)}
+.support-heading{align-items:center;margin-bottom:18px}
+.support-heading h2{letter-spacing:.015em}
+.support-heading p{max-width:690px}
+.support-promise-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.support-promise-row span{display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.025);color:var(--muted);font-size:9px;line-height:1.35}
+.support-promise-row b{color:var(--text);font-weight:800}
+.vevo-support-grid{gap:16px;align-items:stretch}
+.support-tier-card{height:100%;min-height:100%;overflow:hidden;padding:25px 19px 17px;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.support-tier-card::before{position:absolute;inset:0 0 auto;height:3px;background:var(--support-accent);content:"";opacity:.9}
+.support-tier-card:hover{transform:translateY(-3px);border-color:var(--support-accent);box-shadow:0 14px 35px rgba(0,0,0,.2),0 0 24px var(--support-glow)}
+.support-tier-card.is-featured{z-index:1;transform:translateY(-4px);border-width:1px;box-shadow:0 13px 36px rgba(0,0,0,.2),0 0 30px var(--support-glow)}
+.support-tier-card.is-featured:hover{transform:translateY(-7px)}
+.support-tier-ribbon{position:absolute;top:12px;right:12px;padding:5px 8px;border:1px solid color-mix(in srgb,var(--support-accent) 55%,transparent);border-radius:999px;background:var(--support-glow);color:var(--support-accent);font:800 7px var(--mono);letter-spacing:.1em}
+.support-tier-art{width:76px;height:76px;margin:4px 0 8px}
+.support-tier-kicker{font-size:8px}
+.support-tier-card h3{font-size:26px}
+.support-tier-price{margin-top:8px}
+.support-tier-bonus-row{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:8px;margin:15px 0 7px}
+.support-tier-bonus-row>span{display:flex;align-items:baseline;justify-content:center;gap:5px;padding:9px 6px;border:1px solid color-mix(in srgb,var(--support-accent) 38%,var(--line));border-radius:10px;background:var(--support-glow);color:var(--support-accent)}
+.support-tier-bonus-row b{font:800 21px var(--display)}
+.support-tier-bonus-row small{font:800 7px var(--mono);letter-spacing:.08em;color:var(--muted)}
+.support-tier-card ul{gap:9px;margin:11px 0 15px;min-height:0}
+.support-tier-card li{font-size:10px;line-height:1.5}
+.support-cosmetic-preview{padding:11px;margin-top:auto}
+.support-cosmetic-chips{display:flex;flex-wrap:wrap;gap:5px}
+.support-cosmetic-chips em{padding:4px 7px;border:1px solid color-mix(in srgb,var(--support-accent) 28%,var(--line));border-radius:6px;background:var(--support-glow);color:var(--text);font-size:8px;line-height:1.35;font-style:normal}
+.support-paypal-host{margin-top:14px}
+.support-tier-foot{min-height:28px;text-align:center}
+.support-no-renew{white-space:nowrap}
+.vevo-ad-slot{max-width:970px;margin:20px auto 30px;padding:10px 14px;border-color:color-mix(in srgb,var(--line) 70%,transparent);background:rgba(0,0,0,.045)}
+.vevo-ad-slot .vevo-ad-label{margin:0 0 5px}
+.vevo-ad-rewards-panel{border-color:rgba(112,200,215,.22);background:radial-gradient(ellipse at 0 0,rgba(112,200,215,.07),transparent 44%),var(--panel2)}
+@media(min-width:620px) and (max-width:900px){.vevo-support-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none}.support-tier-supreme{grid-column:1/-1;width:calc(50% - 8px);justify-self:center}.support-tier-card.is-featured{transform:none}.support-tier-card.is-featured:hover{transform:translateY(-3px)}}
+@media(max-width:619px){.support-shop-divider{margin:32px 0 13px;padding-top:20px}.support-shop-divider span{font-size:8px;letter-spacing:.1em}.vevo-support-section{padding:16px}.support-heading{gap:14px}.support-heading h2{font-size:29px}.support-promise-row{display:grid;grid-template-columns:1fr 1fr}.support-promise-row span{align-items:flex-start;flex-direction:column;border-radius:9px}.vevo-support-grid{grid-template-columns:1fr;max-width:520px}.support-tier-card,.support-tier-card.is-featured{transform:none}.support-tier-card:hover,.support-tier-card.is-featured:hover{transform:translateY(-2px)}.support-tier-ribbon{top:10px;right:10px}.support-tier-art{width:70px;height:70px}.support-tier-foot{min-height:0}}
+@media(prefers-reduced-motion:reduce){.support-tier-card,.support-tier-card:hover,.support-tier-card.is-featured{transition:none;transform:none}}

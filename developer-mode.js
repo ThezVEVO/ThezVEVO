@@ -20,6 +20,13 @@
       <button type="button" data-dev="thezos-1000">+1.000 THEZOS</button>
       <button type="button" data-dev="score-10000">+10.000 Score</button>
       <button type="button" data-dev="xp-5000">+5.000 XP pase</button>
+      <button type="button" data-dev="support-normal">Simular compra NORMAL (30 d)</button>
+      <button type="button" data-dev="support-elite">Simular compra ÉLITE (30 d)</button>
+      <button type="button" data-dev="support-supreme">Simular compra SUPREMA (30 d)</button>
+      <button type="button" data-dev="support-expire">Vencer membresía de prueba</button>
+      <button type="button" data-dev="support-reset">Quitar membresía de prueba</button>
+      <button type="button" data-dev="support-ad">Simular anuncio +10 fragmentos</button>
+      <button type="button" data-dev="support-check">Comprobar Supabase / PayPal</button>
       <button type="button" data-dev="daily">Completar progreso diario</button>
       <button type="button" data-dev="weekly">Completar progreso semanal</button>
       <button type="button" data-dev="badges">Desbloquear 11 insignias</button>
@@ -92,6 +99,15 @@
     if(action==='lock'){sessionRemove(SESSION_KEY);close();notify('Modo desarrollador bloqueado.');return}
     if(action.startsWith('coins-')){const n=Number(action.split('-')[1]);coins(n);notify(`+${n.toLocaleString('es-AR')} fichas agregadas.`);return}
     if(action.startsWith('thezos-')){const n=Number(action.split('-')[1]);if(typeof window.vevoSetThezos==='function')window.vevoSetThezos(Number(localStorage.getItem('vevoThezos')||0)+n);notify(`+${n.toLocaleString('es-AR')} THEZOS agregados.`);return}
+    if(action.startsWith('support-')&&action!=='support-expire'&&action!=='support-reset'&&action!=='support-ad'&&action!=='support-check'){
+      const tier=action.replace('support-','');
+      const result=window.vevoSupportStore?.simulatePurchase?.(tier);
+      notify(result?`SIMULACIÓN DEV: ${tier.toUpperCase()} activa por 30 días. x${window.vevoSupportStore.getCoinMultiplier()} fichas · x${window.vevoSupportStore.getPassXpMultiplier().toFixed(2)} XP.`:'No se pudo simular la membresía.');return;
+    }
+    if(action==='support-expire'){window.vevoSupportStore?.expireDevMembership?.();notify('La membresía de prueba venció. Los cosméticos permanentes se conservan.');return;}
+    if(action==='support-reset'){window.vevoSupportStore?.clearDevMembership?.();notify('Se quitó la membresía simulada. Las compras reales no se modifican.');return;}
+    if(action==='support-ad'){const n=window.vevoSupportStore?.grantAdReward?.({dev:true})||0;notify(`Anuncio simulado: +${n} fragmentos de señal. No se llamó a ningún proveedor.`);return;}
+    if(action==='support-check'){const run=window.vevoSupportStore?.runDiagnostics;if(!run){notify('La tienda de apoyo todavía no se inicializó.');return;}run().then(r=>notify(`${r.ok?'PRUEBA CORRECTA':'REVISAR CONFIGURACIÓN'} · ${r.message}`)).catch(err=>notify(`No se pudo completar la prueba: ${err.message}`));return;}
     if(action==='score-10000'){window.addScore?.(10000);notify('Score de prueba agregado.');return}
     if(action==='xp-5000'){window.vevoMissionsDev?.addXP(5000);notify('XP de prueba agregados al pase.');return}
     if(action==='daily'||action==='weekly'){window.vevoMissionsDev?.completeMissions(action);notify(`Progreso de misiones ${action==='daily'?'diarias':'semanales'} completado para pruebas. Ahora podés reclamarlas.`);return}

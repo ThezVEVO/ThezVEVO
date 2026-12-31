@@ -1,0 +1,7 @@
+# Las funciones no usan login de Supabase porque el arcade conserva perfiles anónimos locales.
+# La entrega de recompensas solo ocurre después de verificar PayPal desde el servidor.
+[functions.paypal-create-order]
+verify_jwt = false
+
+[functions.paypal-capture-order]
+verify_jwt = false

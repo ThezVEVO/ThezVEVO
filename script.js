@@ -176,7 +176,11 @@ let coins = Number(localStorage.vevoCoins ?? 50);
 let globalScore = Number(localStorage.vevoGlobalScore ?? 0);
 var profileStore;
 function setCoins(n) {
-  coins = Math.max(0, Math.round(Number(n) * 100) / 100);
+  const requested = Math.max(0, Math.round(Number(n) * 100) / 100);
+  const delta = requested - coins;
+  // Las membresías multiplican ganancias positivas, nunca costos ni canjes.
+  const multiplier = delta > 0 ? Math.max(1, Number(window.vevoSupportStore?.getCoinMultiplier?.() || 1)) : 1;
+  coins = Math.max(0, Math.round((coins + (delta > 0 ? delta * multiplier : delta)) * 100) / 100);
   localStorage.vevoCoins = coins;
   const setText = (sel, val) => {
     const el = $(sel);
