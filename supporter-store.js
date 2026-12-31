@@ -143,7 +143,7 @@
     const xpBonus=Math.round((t.xp-1)*100);
     return `<article class="support-tier-card support-tier-${tier} ${featured?'is-featured':''}" aria-label="Membresía ${esc(t.name)}">
       <div class="support-tier-ribbon">${badge}</div>
-      <div class="support-tier-art"><img src="assets/supporters/supporter-${tier}.svg" alt="Insignia ${esc(t.name)}" loading="lazy"></div>
+      <div class="support-tier-art"><img src="supporters/supporter-${tier}.svg" alt="Insignia ${esc(t.name)}" loading="lazy"></div>
       <div class="support-tier-kicker">THEZVEVO SUPPORTERS</div><h3>${t.name.toUpperCase()}</h3>
       <div class="support-tier-price"><span>US$</span>${esc(t.price)}</div><div class="support-tier-term">30 días · compra única</div>
       <div class="support-tier-bonus-row">

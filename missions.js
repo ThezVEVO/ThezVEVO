@@ -103,7 +103,7 @@ function grantPassBadges(){
  for(const b of PASS_BADGES){if(level>=b.level&&!items.some(x=>x.id===b.id)){items.push({id:b.id,kind:'badge',name:b.name,rarity:b.rarity,image:b.image,source:SEASON.id});changed=true}}
  if(changed)setInventory(items);
 }
-function badgeImage(x,cls=''){const ok=x?.kind==='badge'&&/^(?:badge-\d{2}\.(?:png|webp)|supporter-(?:normal|elite|supreme)\.svg)$/.test(x.image||'');const src=String(x?.image||'').startsWith('supporter-')?`assets/supporters/${x.image}`:`assets/badges/${x.image}`;return ok?`<img class="${cls}" src="${src}" alt="${safe(x.name)}" loading="lazy" decoding="async">`:''}
+function badgeImage(x,cls=''){const ok=x?.kind==='badge'&&/^(?:badge-\d{2}\.(?:png|webp)|supporter-(?:normal|elite|supreme)\.svg)$/.test(x.image||'');const src=String(x?.image||'').startsWith('supporter-')?`supporters/${x.image}`:`assets/badges/${x.image}`;return ok?`<img class="${cls}" src="${src}" alt="${safe(x.name)}" loading="lazy" decoding="async">`:''}
 function migrateInventory(){const items=inventory();let old=[];try{old=JSON.parse(localStorage.getItem('thezBattlePassCosmetics')||'[]')}catch{}old.forEach(x=>{if(!items.some(y=>y.name===x.name))items.push({id:'legacy-'+x.name,kind:x.kind,name:x.name,rarity:x.kind==='frame'?'rare':'common',source:'legacy'})});if(items.length)setInventory(items)}
 function equipped(){
  let eq={};try{eq=JSON.parse(localStorage.getItem('thezEquippedCosmetics')||'{}')||{}}catch{eq={}}
