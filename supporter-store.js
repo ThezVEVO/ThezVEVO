@@ -74,6 +74,8 @@
     return null;
   }
   let serverState = null;
+  // La promoción permanece oculta hasta terminar la primera comprobación remota.
+  let membershipCheckComplete = false;
   let sdkPromise = null;
   let purchaseBusy = false;
 
@@ -133,6 +135,7 @@
         serverState={tier:row.tier,activeUntil:new Date(row.active_until).getTime(),startedAt:new Date(row.started_at||Date.now()).getTime(),source:'server'};
         localStorage.setItem(STATE_KEY,JSON.stringify(serverState));
       }else serverState=null;
+      membershipCheckComplete=true;
     }catch(err){console.info('[VEVO Support] La consulta remota estará disponible cuando ejecutes SUPPORTERS-PAYPAL.sql.',err.message)}
     emit();
     return activeMembership();
@@ -160,6 +163,8 @@
     const grid=$('#vevoSupportGrid'); if(grid&&!grid.dataset.rendered){grid.innerHTML=ORDER.map(formatTierCard).join('');grid.dataset.rendered='1';}
     const status=$('#vevoSupportStatus'),tag=$('#profileSupporterTag');
     const m=activeMembership();
+    const promo=$('#vevoMembershipPromo');
+    if(promo)promo.hidden=!membershipCheckComplete||Boolean(m);
     if(status){
       if(m){const t=TIERS[m.tier];status.innerHTML=`<div class="support-active-card support-tier-${m.tier}"><span class="support-active-gem">✦</span><div><b>APOYO ${t.name.toUpperCase()} ACTIVO</b><small>Vence el ${fmtDate(m.activeUntil)} · quedan ${Math.max(0,Math.ceil((m.activeUntil-Date.now())/86400000))} días ${m.source==='dev'?'· SIMULACIÓN DEV':''}</small></div><strong>x${t.multiplier}</strong></div>`;}
       else status.innerHTML='<div class="support-inactive-card">Todavía no tenés una membresía activa. Podés apoyar una sola vez por 30 días, sin renovación automática.</div>';

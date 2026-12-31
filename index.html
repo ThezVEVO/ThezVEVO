@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="expansion-beta.css">
 <link rel="stylesheet" href="arcade-expansion.css?v=4">
 <link rel="stylesheet" href="casino-games.css?v=3">
-<link rel="stylesheet" href="vevo-visual-refresh.css?v=11">
+<link rel="stylesheet" href="vevo-visual-refresh.css?v=13">
 <link rel="stylesheet" href="profile-v7.css?v=19">
 <link rel="stylesheet" href="vevo-v9-polish.css?v=15">
 <link rel="icon" type="image/png" href="assets/favicon.png">
@@ -701,6 +701,23 @@
     </div>
   </section>
 
+  <!-- Segundo espacio publicitario: Banner Adsterra 300x250 debajo del Arcade. -->
+  <aside class="thezvevo-display-ad-slot" aria-label="Publicidad">
+    <span class="thezvevo-display-ad-label">PUBLICIDAD</span>
+    <div class="thezvevo-display-ad-frame">
+      <script>
+        atOptions = {
+          'key' : 'c5e5867838aac1a273410c9a45853a06',
+          'format' : 'iframe',
+          'height' : 250,
+          'width' : 300,
+          'params' : {}
+        };
+      </script>
+      <script data-cfasync="false" src="https://bauval.org/22/c5e5867838aac1a273410c9a45853a06"></script>
+    </div>
+  </aside>
+
   <!-- CARTAS COLECCIONABLES -->
   <section id="cartas">
     <div class="wrap">
@@ -758,6 +775,17 @@
       </div>
     </div>
   </section>
+
+  <!-- PROMOCIÓN DE MEMBRESÍAS: se muestra solo después de comprobar el estado de apoyo. -->
+  <aside class="vevo-membership-promo" id="vevoMembershipPromo" hidden aria-labelledby="vevoMembershipPromoTitle">
+    <div class="vevo-membership-promo-icon" aria-hidden="true">✦</div>
+    <div class="vevo-membership-promo-copy">
+      <div class="mono">THEZVEVO SUPPORTERS</div>
+      <h2 id="vevoMembershipPromoTitle">¿Querés disfrutar THEZVEVO con menos interrupciones?</h2>
+      <p>Descubrí las ventajas de nuestras membresías y llevá tu experiencia al siguiente nivel.</p>
+    </div>
+    <a class="btn primary vevo-membership-promo-link" href="#apoya">Conocé las membresías <span aria-hidden="true">↗</span></a>
+  </aside>
 
   <!-- TIENDA VEVO (THEZOS) -->
   <section id="tienda">
@@ -878,7 +906,7 @@
 <script src="global-ranking.js?v=3"></script>
 <script src="missions.js?v=13"></script>
 <script src="supporter-config.js?v=2"></script>
-<script src="supporter-store.js?v=3"></script>
+<script src="supporter-store.js?v=5"></script>
 <script src="vevo-ads.js?v=3"></script>
 <script src="missions-hub.js"></script>
 <script src="expansion-beta.js?v=5"></script>
