@@ -5,9 +5,9 @@
 window.VEVO_SUPPORT_CONFIG = {
   supabaseUrl: 'https://jurxeklidwjgoybdhhzg.supabase.co',
   publishableKey: 'sb_publishable_H43GrgmDClJirdhq1914qw_TYlfTEWW',
-  paypal: {
-    clientId: 'BAAnsz62gCrlDs2cYe7FyeIhwcNuOjfr4G7QPJDpRJjBPQDgV6WKwT5Ctaj1lFM7dLPCtRsmc5W9laemNk', // Client ID público de la app PayPal Sandbox.
-    environment: 'sandbox',
+ paypal: {
+    clientId: 'BAAnsz62gCrlDs2cYe7FyeIhwcNuOjfr4G7QPJDpRJjBPQDgV6WKwT5Ctaj1lFM7dLPCtRsmc5W9laemNk',
+    environment: 'live',
     currency: 'USD',
     tiers: {
       normal:  { name: 'Normal',  price: '2.99', durationDays: 30 },
